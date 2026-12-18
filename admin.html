@@ -6,7 +6,7 @@
 <link rel="icon" href="img/favicon.png">
 <style>
 :root{--rose:#D9327E;--lav:#B9B3E6;--lavl:#ECE9F8;--ink:#2B1838;--mut:#6f5f7d;--bg:#FBF3F8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 header{background:#fff;border-bottom:1px solid var(--lavl);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
 header img{width:44px}header b{color:var(--rose);font-size:18px;flex:1}
 button,input,select{font:inherit}
@@ -48,7 +48,7 @@ let key="",data={orders:[],subs:[]},tab="o";
 try{key=sessionStorage.getItem("ngk")||""}catch(e){}
 async function api(opt={}){const r=await fetch("/api/admin",{...opt,headers:{"x-admin-key":key,"Content-Type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erreur");return j}
 async function load(){
- try{data=await api();$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;try{sessionStorage.setItem("ngk",key)}catch(e){}draw()}
+ try{data=await api();$("login").hidden=true;$("msg").textContent="";$("app").hidden=false;$("out").hidden=false;try{sessionStorage.setItem("ngk",key)}catch(e){}draw()}
  catch(e){$("login").hidden=false;$("app").hidden=true;$("msg").textContent=key?e.message:"";key=""}
 }
 function kpis(){
