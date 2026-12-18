@@ -1,0 +1,47 @@
+# Site Natural Growth : mise en ligne avec Jèko
+
+## 1. Côté Jèko (business.jeko.africa)
+1. Finaliser le niveau de vérification « Création du compte » (sinon l'API répond 403).
+2. Paramètres > API & Webhooks > Créer une clé API : noter la **clé** et son **ID**.
+3. Récupérer l'**ID du magasin** (storeId) du magasin qui encaisse.
+4. Pas d'environnement de test chez Jèko : créer un magasin dédié aux essais et faire 2 ou 3 paiements de 100 F.
+
+## 2. Côté Netlify
+1. Mettre ce dossier sur GitHub, puis Netlify > Add new site > Import from Git (Netlify Drop ne gère pas les fonctions).
+2. Site settings > Environment variables, ajouter :
+
+| Variable | Valeur |
+|---|---|
+| JEKO_API_KEY | clé API Jèko |
+| JEKO_API_KEY_ID | ID de la clé |
+| JEKO_STORE_ID | ID du magasin |
+| JEKO_WEBHOOK_SECRET | secret du webhook (étape 3) |
+| TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID | facultatif : alerte instantanée sur téléphone à chaque vente |
+| SHEET_WEBHOOK | facultatif : URL Google Apps Script pour archiver les ventes |
+
+3. Redéployer.
+
+## 3. Webhook Jèko
+Paramètres > API & Webhooks > Créer le webhook avec l'URL :
+`https://VOTRE-SITE/api/jeko-webhook`
+Copier le secret tout de suite (affiché une seule fois) dans JEKO_WEBHOOK_SECRET.
+
+## 4. À personnaliser
+- Prix et frais de livraison : `netlify/lib/catalog.js` (le serveur fait foi) et le tableau `P` + `CONFIG.livraison` dans `index.html`. Garder les deux identiques.
+- Numéro WhatsApp et numéros de secours (paiement manuel si Jèko est indisponible) : bloc `CONFIG` en haut du script de `index.html`.
+
+## 5. Google Sheet des ventes (facultatif, gratuit)
+Dans un Google Sheet : Extensions > Apps Script, coller ceci, puis Déployer > Application Web (accès : tout le monde) et mettre l'URL dans SHEET_WEBHOOK.
+
+```js
+function doPost(e){
+  const o=JSON.parse(e.postData.contents);
+  SpreadsheetApp.getActiveSheet().appendRow([new Date(),o.ref,o.nom,o.tel,o.adr,o.produits,o.liv,o.total,o.method,o.note||""]);
+  return ContentService.createTextOutput("ok");
+}
+```
+
+## Comment ça marche
+Panier > coordonnées > choix de l'opérateur > page de paiement Jèko > retour sur le site avec confirmation automatique.
+Le serveur recalcule toujours le total à partir des prix officiels : un client ne peut pas modifier le montant.
+Chaque paiement validé est enregistré (Netlify Blobs) et signalé par Telegram et/ou Google Sheet.
