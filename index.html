@@ -162,7 +162,7 @@ nav{display:flex;gap:22px;margin-left:auto}nav a{text-decoration:none;font-weigh
 <div class="head rv"><h2>Commander, c'est simple</h2><p>Quelques touches, sans compte à créer.</p></div>
 <div class="steps">
 <div class="step rv"><i>1</i><h3>Je remplis mon panier</h3><p>Ajoutez vos soins et indiquez où vous livrer.</p></div>
-<div class="step rv"><i>2</i><h3>Je choisis comment payer</h3><p>À la livraison (Abidjan) ou par mobile money. Le montant exact s'affiche avant de valider.</p></div>
+<div class="step rv"><i>2</i><h3>Je choisis comment payer</h3><p>À la livraison (Abidjan) ou par mobile money, partout en Côte d'Ivoire. Le montant exact s'affiche avant de valider.</p></div>
 <div class="step rv"><i>3</i><h3>La boutique vous appelle</h3><p>Natural Growth reçoit votre commande et vous contacte pour la livraison.</p></div>
 </div>
 <div class="ops" id="ops"></div>
@@ -261,14 +261,12 @@ input,select,textarea{width:100%;font:16px Poppins,sans-serif;padding:12px 14px;
 const CONFIG={
   whatsapp:"2250170748482",            // numéro WhatsApp qui reçoit aussi les commandes (format 225XXXXXXXXXX)
   jeko:false,                          // mettre true quand l'API Jèko sera réactivée : paiement en ligne automatique
-  cod:["Abidjan","Retrait sur place"], // zones où le paiement à la livraison est autorisé
   wave:"",                             // lien marchand Wave Business (https://pay.wave.com/m/...) ou numéro. Vide = non proposé
   orange:"",                           // numéro Orange Money. Vide = non proposé
   mtn:"",                              // numéro MTN MoMo. Vide = non proposé
   moov:"",                             // numéro Moov Money. Vide = non proposé
   djamo:"",                            // lien de paiement Djamo Business. Vide = non proposé
   api:"/api",                          // fonctions Netlify (clés Jèko stockées côté serveur, jamais ici)
-  livraison:{"Abidjan":1500,"Hors Abidjan (expédition)":3000,"Retrait sur place":0}
 };
 
 const P=[
@@ -280,12 +278,19 @@ const P=[
  {id:"shampoing",n:"Le Shampoing",t:"Lavage",p:2500,b:"Lavage en profondeur, tous types de cheveux.",d:"Conçu avec des ingrédients 100% naturels. Lavage en profondeur, adapté à tous les types de cheveux.",u:"Au minimum une fois par mois."},
  {id:"gamme",n:"La Gamme Complète",t:"Pack 6 soins",p:18500,b:"Les 6 soins essentiels réunis.",d:"Les 6 soins essentiels pour des cheveux en parfaite santé : élixir, lotion, baume, crème, masque et shampoing.",u:"Suivez la routine indiquée sur chaque produit."}
 ];
+// Zones de livraison : valeurs par défaut, remplacées par celles de l'espace boutique (/admin) au chargement
+const ab=(n,f=1500)=>({n,f,g:"abj",cod:true});
+let ZONES=[ab("Abobo"),ab("Adjamé"),ab("Anyama",2000),ab("Attécoubé"),ab("Bingerville",2000),ab("Cocody"),ab("Koumassi"),ab("Marcory"),ab("Plateau"),ab("Port-Bouët"),ab("Songon",2000),ab("Treichville"),ab("Yopougon"),{n:"Intérieur du pays",f:3000,g:"int",cod:false},{n:"Retrait sur place",f:0,g:"ret",cod:true}];
+const zone=n=>ZONES.find(z=>z.n===n);
+const feeOf=n=>(zone(n)||{}).f||0;
+const zoneOpts=()=>{const G={abj:["Abidjan, choisissez votre commune",[]],int:["Intérieur du pays",[]],ret:["Retrait",[]]};ZONES.forEach(z=>(G[z.g]||G.abj)[1].push(z));return Object.values(G).filter(g=>g[1].length).map(g=>`<optgroup label="${g[0]}">${g[1].map(z=>`<option value="${esc(z.n)}">${esc(z.n)}${z.f?" (+"+F(z.f)+")":""}</option>`).join("")}</optgroup>`).join("")};
+fetch(CONFIG.api+"/zones").then(r=>r.json()).then(j=>{if(Array.isArray(j.zones)&&j.zones.length&&!$("fLiv"))ZONES=j.zones}).catch(()=>{});
 const M={wave:"Wave",orange:"Orange Money",mtn:"MTN MoMo",moov:"Moov Money",djamo:"Djamo"};
 const L={cod:"Paiement à la livraison",avance:"Paiement à l'avance",...M};
 const OPC={wave:"#1DC4FF",orange:"#FF7900",mtn:"#FFCB05",moov:"#0066B3",djamo:"#2B1838"};
 function methods(liv){
  const l=[];
- if(CONFIG.cod.includes(liv))l.push(["cod","Payer à la livraison","Vous payez à la réception de votre commande"]);
+ if((zone(liv)||{}).cod)l.push(["cod","Payer à la livraison","Vous payez à la réception de votre commande"]);
  if(CONFIG.jeko)Object.entries(M).forEach(([k,v])=>l.push([k,v,"Paiement en ligne sécurisé"]));
  else{
   if(CONFIG.wave)l.push(["wave","Wave","Paiement mobile"]);
@@ -301,7 +306,7 @@ const pmHTML=(liv,sel)=>{const l=methods(liv),s=l.some(m=>m[0]===sel)?sel:l[0][0
 const curPm=()=>document.querySelector("input[name=pm]:checked")?.value;
 const isOnline=m=>CONFIG.jeko&&!!M[m];
 function foot(){
- const fee=CONFIG.livraison[$("fLiv").value]||0,m=curPm(),on=isOnline(m),man=!on&&m!=="cod"&&m!=="avance";
+ const fee=feeOf($("fLiv").value),m=curPm(),on=isOnline(m),man=!on&&m!=="cod"&&m!=="avance";
  $("toPay").textContent=on?"Payer maintenant":man?"Continuer vers le paiement":m==="cod"?"Confirmer ma commande":"Envoyer ma commande";
  $("payNote").textContent=m==="cod"?"Vous payez "+F(sub()+fee)+" à la livraison.":on?"Paiement sécurisé par Jèko.":man?"Les instructions de paiement s'affichent à l'étape suivante.":"La boutique vous contacte pour organiser le paiement.";
  $("liveTot").textContent=F(sub()+fee);
@@ -342,12 +347,13 @@ function paint(){
  }
  if(step==="info"){
   $("dTitle").textContent="Mes informations";
-  const liv=Object.entries(CONFIG.livraison).map(([k,v])=>`<option value="${esc(k)}">${esc(k)}${v?" (+"+F(v)+")":""}</option>`).join("");
+  const liv=zoneOpts();
   B.innerHTML=`<form id="fInfo"><label for="fNom">Nom et prénom</label><input id="fNom" required autocomplete="name">
   <label for="fTel">Téléphone (WhatsApp de préférence)</label><input id="fTel" required inputmode="tel" autocomplete="tel" placeholder="07 00 00 00 00">
   <label for="fLiv">Livraison</label><select id="fLiv">${liv}</select>
-  <label for="fAdr">Commune, quartier et repère</label><input id="fAdr" required placeholder="Cocody Angré, près de la pharmacie…">
-  <label>Je paie avec</label><div class="pm" id="pmBox">${pmHTML(Object.keys(CONFIG.livraison)[0])}</div>
+  <div id="villeBox" hidden><label for="fVille">Votre ville</label><input id="fVille" autocomplete="address-level2" placeholder="Bouaké, Yamoussoukro, San-Pédro…"></div>
+  <label for="fAdr">Quartier et repère</label><input id="fAdr" required placeholder="Près de la pharmacie, derrière l'école…">
+  <label>Je paie avec</label><div class="pm" id="pmBox">${pmHTML(ZONES[0].n)}</div>
   <label for="fNote">Message (facultatif)</label><textarea id="fNote" rows="2"></textarea></form>`;
   Ft.innerHTML=`<div class="tot"><span>Total</span><span id="liveTot"></span></div><button class="btn bp" id="toPay">Continuer</button><p class="note" id="payNote" style="margin:0;text-align:center"></p><button class="btn bo" id="back">Retour au panier</button>`;
   foot();
@@ -377,11 +383,11 @@ function paint(){
 
 function waMsg(o){
  const l=o.items.map(i=>`• ${i.q} x ${i.n} = ${F(i.q*i.p)}`).join("\n");
- return `*NOUVELLE COMMANDE ${o.ref}*\n\n${l}\nLivraison (${o.liv}) : ${F(o.fee)}\n*TOTAL : ${F(o.total)}*\n\nPaiement : ${o.pm}${o.method==="cod"?" (à encaisser à la livraison)":""}${o.tx?"\nTransaction : "+o.tx:""}\n\nClient : ${o.nom}\nTél : ${o.tel}\nAdresse : ${o.adr}${o.note?"\nMessage : "+o.note:""}`;
+ return `*NOUVELLE COMMANDE ${o.ref}*\n\n${l}\nLivraison (${o.ville?o.ville+", ":""}${o.liv}) : ${F(o.fee)}\n*TOTAL : ${F(o.total)}*\n\nPaiement : ${o.pm}${o.method==="cod"?" (à encaisser à la livraison)":""}${o.tx?"\nTransaction : "+o.tx:""}\n\nClient : ${o.nom}\nTél : ${o.tel}\nAdresse : ${o.adr}${o.note?"\nMessage : "+o.note:""}`;
 }
 function envoyer(o,btn){
  if(btn){btn.disabled=true;btn.textContent="Envoi en cours…"}
- const body=JSON.stringify({cart,liv:o.liv,method:o.method,nom:o.nom,tel:o.tel,adr:o.adr,note:o.note,tx:o.tx||""});
+ const body=JSON.stringify({cart,liv:o.liv,ville:o.ville||"",method:o.method,nom:o.nom,tel:o.tel,adr:o.adr,note:o.note,tx:o.tx||""});
  fetch(CONFIG.api+"/create-order",{method:"POST",headers:{"Content-Type":"application/json"},body})
   .then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||"Erreur");return j}))
   .then(j=>{o.ref=j.ref;o.total=j.total;o.saved=true})
@@ -402,13 +408,14 @@ document.addEventListener("click",e=>{
  if(t.id==="back2"){step="info";paint()}
   if(t.id==="toPay"){
   const f=$("fInfo");if(!f.reportValidity())return;
-  const liv=$("fLiv").value,fee=CONFIG.livraison[liv]||0,method=curPm();
+  const liv=$("fLiv").value,fee=feeOf(liv),method=curPm(),ville=zone(liv)&&zone(liv).g==="int"?$("fVille").value.trim():"";
+  if(zone(liv)&&zone(liv).g==="int"&&!ville){$("fVille").focus();toast("Précisez votre ville");return}
   const items=Object.entries(cart).map(([k,q])=>{const p=P.find(x=>x.id===k);return{n:p.n,p:p.p,q}});
   const d=new Date(),ref="NG-"+String(d.getDate()).padStart(2,"0")+String(d.getMonth()+1).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-  order={ref,items,liv,fee,total:sub()+fee,nom:$("fNom").value.trim(),tel:$("fTel").value.trim(),adr:$("fAdr").value.trim(),note:$("fNote").value.trim(),method,pm:L[method]};
+  order={ref,items,liv,ville,fee,total:sub()+fee,nom:$("fNom").value.trim(),tel:$("fTel").value.trim(),adr:$("fAdr").value.trim(),note:$("fNote").value.trim(),method,pm:L[method]};
   if(isOnline(method)){
    t.disabled=true;t.textContent="Connexion à Jèko…";
-   fetch(CONFIG.api+"/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cart,liv,method,nom:order.nom,tel:order.tel,adr:order.adr,note:order.note})})
+   fetch(CONFIG.api+"/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cart,liv,ville,method,nom:order.nom,tel:order.tel,adr:order.adr,note:order.note})})
     .then(r=>r.json().then(j=>{if(!r.ok||!j.redirectUrl)throw new Error(j.detail||j.error||"Erreur");return j}))
     .then(j=>{location.href=j.redirectUrl})
     .catch(err=>{console.error(err);toast("Paiement en ligne indisponible, choisissez un autre mode");t.disabled=false;foot()});
@@ -424,7 +431,7 @@ document.addEventListener("click",e=>{
  if(t.id==="restart"){step="cart";closeAll();paint()}
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="fLiv"){$("pmBox").innerHTML=pmHTML(e.target.value,curPm());foot()}
+ if(e.target.id==="fLiv"){$("villeBox").hidden=(zone(e.target.value)||{}).g!=="int";$("pmBox").innerHTML=pmHTML(e.target.value,curPm());foot()}
  if(e.target.name==="pm")foot();
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
@@ -452,7 +459,7 @@ function retour(){
  check();
 }
 retour();
-$("ops").innerHTML=`<span class="op" style="background:#D9327E">Paiement à la livraison (Abidjan)</span>`+methods("Abidjan").filter(m=>OPC[m[0]]).map(m=>`<span class="op" style="background:${OPC[m[0]]};color:${m[0]==="mtn"?"#1a1a1a":"#fff"}">${m[1]}</span>`).join("");
+$("ops").innerHTML=`<span class="op" style="background:#D9327E">Paiement à la livraison (Abidjan)</span>`+methods((ZONES.find(z=>z.cod)||ZONES[0]).n).filter(m=>OPC[m[0]]).map(m=>`<span class="op" style="background:${OPC[m[0]]};color:${m[0]==="mtn"?"#1a1a1a":"#fff"}">${m[1]}</span>`).join("");
 const abonner=email=>fetch(CONFIG.api+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,consent:true,site:""})}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||"Erreur")}));
 $("nl").addEventListener("submit",e=>{
  e.preventDefault();const m=$("nlMsg");if($("nlSite").value)return;

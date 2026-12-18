@@ -9,12 +9,24 @@ export const PRODUITS = {
   shampoing: { n: "Le Shampoing",         p: 2500 },
   gamme:     { n: "La Gamme Complète",    p: 18500 }
 };
-export const LIVRAISON = { "Abidjan": 1500, "Hors Abidjan (expédition)": 3000, "Retrait sur place": 0 };
+import { getStore as _gs } from "@netlify/blobs";
+// Zones de livraison : g = abj (commune d'Abidjan), int (intérieur du pays, ville à préciser), ret (retrait). f = frais en F, cod = paiement à la livraison autorisé.
+const abj = (n, f = 1500) => ({ n, f, g: "abj", cod: true });
+export const ZONES_DEFAUT = [
+  abj("Abobo"), abj("Adjamé"), abj("Anyama", 2000), abj("Attécoubé"), abj("Bingerville", 2000), abj("Cocody"), abj("Koumassi"),
+  abj("Marcory"), abj("Plateau"), abj("Port-Bouët"), abj("Songon", 2000), abj("Treichville"), abj("Yopougon"),
+  { n: "Intérieur du pays", f: 3000, g: "int", cod: false },
+  { n: "Retrait sur place", f: 0, g: "ret", cod: true }
+];
+// Les zones modifiées depuis l'espace boutique sont lues dans Netlify Blobs ; sinon valeurs par défaut.
+export async function getZones() {
+  try { const z = await _gs("reglages").get("zones", { type: "json" }); if (Array.isArray(z) && z.length) return z; } catch {}
+  return ZONES_DEFAUT;
+}
 export const METHODES = { wave: "Wave", orange: "Orange Money", mtn: "MTN MoMo", moov: "Moov Money", djamo: "Djamo" };
 // Modes sans Jèko : paiement à la livraison, mobile money manuel, paiement à l'avance
 export const AUTRES = { cod: "Paiement à la livraison", avance: "Paiement à l'avance", ...METHODES };
 // Zones où le paiement à la livraison est autorisé (à garder identique à CONFIG.cod dans index.html)
-export const CODZONES = ["Abidjan", "Retrait sur place"];
 export const F = n => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " F";
 export const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 export const JEKO = "https://api.jeko.africa/partner_api";

@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { PRODUITS, LIVRAISON, METHODES, json, JEKO, jekoHeaders } from "../lib/catalog.js";
+import { PRODUITS, getZones, METHODES, json, JEKO, jekoHeaders } from "../lib/catalog.js";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
@@ -19,7 +19,10 @@ export default async (req) => {
   const liv = String(b.liv || "");
   const method = String(b.method || "");
   if (!nom || !tel || !adr) return json({ error: "Coordonnées incomplètes" }, 400);
-  if (!(liv in LIVRAISON)) return json({ error: "Livraison inconnue" }, 400);
+  const zone = (await getZones()).find(z => z.n === liv);
+  if (!zone) return json({ error: "Zone de livraison inconnue" }, 400);
+  const ville = String(b.ville || "").trim().slice(0, 60);
+  if (zone.g === "int" && !ville) return json({ error: "Précisez votre ville" }, 400);
   if (!(method in METHODES)) return json({ error: "Moyen de paiement inconnu" }, 400);
 
   // Total recalculé côté serveur à partir des prix officiels
@@ -27,7 +30,7 @@ export default async (req) => {
     .filter(([k, q]) => PRODUITS[k] && Number.isInteger(q) && q > 0 && q <= 50)
     .map(([k, q]) => ({ id: k, n: PRODUITS[k].n, p: PRODUITS[k].p, q }));
   if (!items.length) return json({ error: "Panier vide" }, 400);
-  const fee = LIVRAISON[liv];
+  const fee = Number(zone.f) || 0;
   const total = items.reduce((a, i) => a + i.p * i.q, 0) + fee;
 
   const d = new Date();
@@ -59,7 +62,7 @@ export default async (req) => {
     return json({ error: "Le paiement n'a pas pu démarrer. Réessayez dans un instant.", detail: "Jèko " + r.status + (code ? " : " + (typeof code === "string" ? code : JSON.stringify(code)).slice(0, 120) : "") }, 502);
   }
 
-  const order = { ref, items, liv, fee, total, nom, tel, adr, note, method, jekoId: pr.id, status: "pending", createdAt: d.toISOString() };
+  const order = { ref, items, liv, ville, fee, total, nom, tel, adr: ville ? ville + " – " + adr : adr, note, method, jekoId: pr.id, status: "pending", createdAt: d.toISOString() };
   await getStore("commandes").setJSON(ref, order);
   return json({ ref, redirectUrl: pr.redirectUrl, total });
 };

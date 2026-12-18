@@ -62,3 +62,5 @@ Chaque paiement validé est enregistré (Netlify Blobs) et signalé par Telegram
 - Onglet Statistiques : ventes du mois, évolution, panier moyen, graphique sur 12 mois, détail par mois, produits, paiements et zones.
 - Chaque commande peut être modifiée (client, produits, livraison, paiement, statut ; le total est recalculé), validée ou supprimée.
 - Il liste les commandes (statut, client, adresse, bouton WhatsApp), permet de marquer « Paiement reçu », « Livrée » ou « Annulée », affiche les abonnés e-mail et exporte en CSV (Excel).
+
+- Onglet Livraison (admin) : frais par commune d'Abidjan et par destination à l'intérieur du pays, ajout et suppression de zones, case « à la livraison » pour autoriser le paiement à la réception. Pour l'intérieur du pays, le client précise sa ville. Les frais sont lus par le site et recalculés par le serveur.
