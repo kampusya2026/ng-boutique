@@ -59,4 +59,6 @@ Chaque paiement validé est enregistré (Netlify Blobs) et signalé par Telegram
 
 - Adresse : `https://natural-growth.netlify.app/admin`
 - Dans Netlify, ajouter la variable `ADMIN_PASSWORD` (8 caractères minimum), puis redéployer. Sans elle, la page reste inaccessible.
+- Onglet Statistiques : ventes du mois, évolution, panier moyen, graphique sur 12 mois, détail par mois, produits, paiements et zones.
+- Chaque commande peut être modifiée (client, produits, livraison, paiement, statut ; le total est recalculé), validée ou supprimée.
 - Il liste les commandes (statut, client, adresse, bouton WhatsApp), permet de marquer « Paiement reçu », « Livrée » ou « Annulée », affiche les abonnés e-mail et exporte en CSV (Excel).

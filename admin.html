@@ -28,14 +28,26 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .row a{color:var(--rose);font-weight:700}
 .empty{text-align:center;color:var(--mut);padding:30px}
 #msg{color:#b3205f;min-height:1.2em;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:16px}.card p.h{margin:0 0 10px;color:var(--mut);font-size:13px}
+.bar{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:13px}.bar i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--rose),var(--lav))}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:8px}.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mut)}
+.chart i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:8px 8px 0 0;background:linear-gradient(0deg,var(--rose),var(--lav))}
+.ov{position:fixed;inset:0;background:#2b183899;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ov form{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;display:grid;gap:10px}
+.ov label{font-size:13px;font-weight:700}.ov input,.ov select{width:100%;padding:10px 12px;border:2px solid var(--lavl);border-radius:12px;margin-top:3px}
+.ov .q{display:grid;grid-template-columns:1fr 80px;gap:8px;align-items:center;font-size:14px}.ov .q input{margin:0;text-align:center}
+.btn.d{background:#fff;color:#b3205f;border:2px solid #b3205f}
+@media(min-width:700px){.ov{align-items:center}.ov form{border-radius:22px}}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid var(--lavl);font-size:14px}
+@media(max-width:600px){td,th{padding:8px 5px;font-size:12px}}
 </style></head><body>
 <header><img src="img/logo-icon.webp" alt=""><b>Natural Growth · Boutique</b><button class="btn o s" id="out" hidden>Quitter</button></header>
 <div id="login"><h2 style="margin:0">Espace boutique</h2><p style="margin:0;color:var(--mut)">Entrez le mot de passe pour voir les commandes.</p>
 <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="btn" id="go">Entrer</button><div id="msg" role="alert"></div></div>
 <main id="app" hidden>
 <div class="kpis" id="kpis"></div>
-<div class="tabs"><button class="btn on" data-t="o">Commandes</button><button class="btn" data-t="s">Abonnés e-mail</button><span class="sp"></span><button class="btn o s" id="refresh">Actualiser</button><button class="btn o s" id="csv">Exporter (Excel)</button></div>
+<div class="tabs"><button class="btn on" data-t="st">Statistiques</button><button class="btn" data-t="o">Commandes</button><button class="btn" data-t="s">Abonnés e-mail</button><span class="sp"></span><button class="btn o s" id="refresh">Actualiser</button><button class="btn o s" id="csv">Exporter (Excel)</button></div>
 <div id="list"></div>
 </main>
 <script>
@@ -44,7 +56,12 @@ const $=id=>document.getElementById(id);
 const F=n=>new Intl.NumberFormat("fr-FR").format(n).replace(/\u202f|\u00a0/g," ")+" F";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ST={a_livrer:"À livrer (paiement à la livraison)",avance:"À contacter (paiement à l'avance)",a_verifier:"Paiement à vérifier",paid:"Payée",livree:"Livrée",annulee:"Annulée",pending:"En attente",failed:"Paiement échoué"};
-let key="",data={orders:[],subs:[]},tab="o";
+let key="",data={orders:[],subs:[]},tab="st";
+const PROD={elixir:"L'Élixir Pousse",lotion:"La Lotion Capillaire",baume:"Le Baume Capillaire",creme:"La Crème Capillaire",masque:"Le Masque Capillaire",shampoing:"Le Shampoing",gamme:"La Gamme complète"};
+const ZONES={"Abidjan":1500,"Hors Abidjan (expédition)":3000,"Retrait sur place":0};
+const PAYS={cod:"Paiement à la livraison",avance:"Paiement à l'avance",wave:"Wave",orange:"Orange Money",mtn:"MTN MoMo",moov:"Moov Money",djamo:"Djamo"};
+const valide=o=>!["annulee","failed","pending"].includes(o.status);
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 try{key=sessionStorage.getItem("ngk")||""}catch(e){}
 async function api(opt={}){const r=await fetch("/api/admin",{...opt,headers:{"x-admin-key":key,"Content-Type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erreur");return j}
 async function load(){
@@ -57,10 +74,54 @@ function kpis(){
  const aTraiter=o.filter(x=>["a_livrer","avance","a_verifier","paid"].includes(x.status)).length;
  $("kpis").innerHTML=`<div class="k"><small>À traiter</small><b>${aTraiter}</b></div><div class="k"><small>Commandes aujourd'hui</small><b>${o.filter(x=>(x.createdAt||"").startsWith(j)).length}</b></div><div class="k"><small>Chiffre d'affaires</small><b>${F(actives.reduce((a,x)=>a+x.total,0))}</b></div><div class="k"><small>Abonnés e-mail</small><b>${data.subs.length}</b></div>`;
 }
+function stats(){
+ const v=data.orders.filter(valide),now=new Date(),cle=d=>d.slice(0,7);
+ const mk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+ const cur=mk(now),prev=mk(new Date(now.getFullYear(),now.getMonth()-1,1));
+ const sum=a=>a.reduce((s,o)=>s+o.total,0),ofm=m=>v.filter(o=>cle(o.createdAt||"")===m);
+ const cm=ofm(cur),pm=ofm(prev),ca=sum(cm),cp=sum(pm);
+ const evol=cp?Math.round((ca-cp)/cp*100):null;
+ const mois=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),m=mk(d);const all=data.orders.filter(o=>cle(o.createdAt||"")===m),vv=all.filter(valide);mois.push({lib:MOIS[d.getMonth()]+" "+String(d.getFullYear()).slice(2),n:vv.length,ca:sum(vv),liv:vv.filter(o=>o.status==="livree").length,ann:all.length-vv.length})}
+ const max=Math.max(1,...mois.map(x=>x.ca));
+ const rank=fn=>{const m={};v.forEach(o=>fn(o).forEach(([k,q,c])=>{m[k]=m[k]||{q:0,ca:0};m[k].q+=q;m[k].ca+=c}));return Object.entries(m).sort((a,b)=>b[1].ca-a[1].ca)};
+ const prods=rank(o=>(o.items||[]).map(i=>[PROD[i.id]||i.n,i.q,i.p*i.q]));
+ const pays=rank(o=>[[PAYS[o.method]||o.method,1,o.total]]),zones=rank(o=>[[o.liv,1,o.total]]);
+ const bars=(arr,key)=>{const mx=Math.max(1,...arr.map(x=>x[1][key]));return arr.length?arr.map(([k,x])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.max(3,x[key]/mx*100)}%"></i><b>${key==="ca"?F(x.ca):x.q}</b></div>`).join(""):`<div class="empty" style="padding:10px">Pas encore de données</div>`};
+ const encaisse=sum(v.filter(o=>["livree","paid"].includes(o.status))),aEnc=sum(v.filter(o=>o.status==="a_livrer"));
+ return `<div class="kpis"><div class="k"><small>Ventes ce mois</small><b>${F(ca)}</b>${evol===null?"":`<small>${evol>=0?"▲ +":"▼ "}${evol}% vs mois dernier</small>`}</div><div class="k"><small>Commandes ce mois</small><b>${cm.length}</b><small>mois dernier : ${pm.length}</small></div><div class="k"><small>Panier moyen</small><b>${F(v.length?Math.round(sum(v)/v.length):0)}</b></div><div class="k"><small>Déjà encaissé</small><b>${F(encaisse)}</b><small>à encaisser à la livraison : ${F(aEnc)}</small></div></div>
+ <div class="card"><h3>Ventes des 12 derniers mois</h3><p class="h">Chiffre d'affaires par mois (en milliers de F), commandes annulées exclues.</p><div class="chart">${mois.map(x=>`<div title="${F(x.ca)}"><span>${x.ca?Math.round(x.ca/1000)+"k":""}</span><i style="height:${x.ca/max*100}%"></i><span>${x.lib.split(" ")[0]}</span></div>`).join("")}</div></div>
+ <div class="card" style="overflow:auto"><h3>Détail par mois</h3><table><tr><th>Mois</th><th>Commandes</th><th>Ventes</th><th>Livrées</th><th>Annulées</th></tr>${mois.slice().reverse().filter(x=>x.n||x.ann).map(x=>`<tr><td>${x.lib}</td><td>${x.n}</td><td>${F(x.ca)}</td><td>${x.liv}</td><td>${x.ann}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Aucune commande pour l\'instant</td></tr>'}</table></div>
+ <div class="grid2"><div class="card"><h3>Produits les plus vendus</h3><p class="h">Nombre d'unités vendues</p>${bars(prods,"q")}</div><div class="card"><h3>Modes de paiement</h3><p class="h">Nombre de commandes</p>${bars(pays,"q")}</div><div class="card"><h3>Zones de livraison</h3><p class="h">Ventes par zone</p>${bars(zones,"ca")}</div></div>`;
+}
+function ouvrirEdit(ref){
+ const o=data.orders.find(x=>x.ref===ref);if(!o)return;
+ const cart={};(o.items||[]).forEach(i=>cart[i.id]=i.q);
+ const ov=document.createElement("div");ov.className="ov";
+ ov.innerHTML=`<form id="ef"><h3 style="margin:0">Modifier ${esc(o.ref)}</h3>
+ <label>Nom<input name="nom" required value="${esc(o.nom)}"></label><label>Téléphone<input name="tel" required value="${esc(o.tel)}"></label>
+ <label>Adresse<input name="adr" required value="${esc(o.adr)}"></label><label>Message du client<input name="note" value="${esc(o.note||"")}"></label>
+ <label>Livraison<select name="liv">${Object.entries(ZONES).map(([z,f])=>`<option value="${esc(z)}"${z===o.liv?" selected":""}>${esc(z)} (${F(f)})</option>`).join("")}</select></label>
+ <label>Paiement<select name="method">${Object.entries(PAYS).map(([k,l])=>`<option value="${k}"${k===o.method?" selected":""}>${l}</option>`).join("")}</select></label>
+ <label>Statut<select name="status">${Object.entries(ST).filter(([k])=>!["pending","failed"].includes(k)).map(([k,l])=>`<option value="${k}"${k===o.status?" selected":""}>${l}</option>`).join("")}</select></label>
+ <div><b style="font-size:13px">Quantités (0 pour retirer)</b>${Object.entries(PROD).map(([k,l])=>`<div class="q"><span>${l}</span><input type="number" min="0" max="50" name="q_${k}" value="${cart[k]||0}"></div>`).join("")}</div>
+ <p id="em" style="color:#b3205f;margin:0;min-height:1em"></p>
+ <div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn o" type="button" id="ec">Fermer</button></div></form>`;
+ document.body.appendChild(ov);
+ ov.querySelector("#ec").onclick=()=>ov.remove();
+ ov.addEventListener("click",e=>{if(e.target===ov)ov.remove()});
+ ov.querySelector("#ef").onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),c={};
+  Object.keys(PROD).forEach(k=>{const q=parseInt(f.get("q_"+k),10);if(q>0)c[k]=q});
+  try{await api({method:"PUT",body:JSON.stringify({ref:o.ref,nom:f.get("nom"),tel:f.get("tel"),adr:f.get("adr"),note:f.get("note"),liv:f.get("liv"),method:f.get("method"),status:f.get("status"),cart:c})});ov.remove();await load()}
+  catch(x){ov.querySelector("#em").textContent=x.message}
+ };
+}
 function tel(t){return String(t).replace(/[^\d+]/g,"")}
 function draw(){
- kpis();const L=$("list");
+ const L=$("list");$("kpis").innerHTML="";
  document.querySelectorAll(".tabs [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+ if(tab==="st"){L.innerHTML=stats();return}
+ if(tab==="o")kpis();
  if(tab==="s"){
   L.innerHTML=data.subs.length?`<table><tr><th>E-mail</th><th>Date</th></tr>${data.subs.map(s=>`<tr><td>${esc(s.email)}</td><td>${new Date(s.date).toLocaleDateString("fr-FR")}</td></tr>`).join("")}</table>`:`<div class="empty">Aucun abonné pour l'instant.</div>`;return;
  }
@@ -72,7 +133,7 @@ function draw(){
   <div class="items">${(o.items||[]).map(i=>i.q+" × "+esc(i.n)).join(", ")} · livraison ${esc(o.liv)} (${F(o.fee||0)})</div>
   <div class="tot">${F(o.total)}</div>
   <div>${esc(o.nom)} · <a href="tel:${esc(tel(o.tel))}">${esc(o.tel)}</a><br>${esc(o.adr)}${o.note?"<br><i>"+esc(o.note)+"</i>":""}<br><small>${pay}</small></div>
-  <div class="row"><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+  <div class="row"><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a><button class="btn o s" data-edit="${esc(o.ref)}">Modifier</button><button class="btn d s" data-del="${esc(o.ref)}">Supprimer</button>
   ${o.status!=="paid"&&o.status!=="livree"&&o.method!=="cod"?`<button class="btn s" data-st="paid" data-ref="${esc(o.ref)}">Paiement reçu</button>`:""}
   ${o.status!=="livree"&&o.status!=="annulee"?`<button class="btn s" data-st="livree" data-ref="${esc(o.ref)}">Marquer livrée</button><button class="btn o s" data-st="annulee" data-ref="${esc(o.ref)}">Annuler</button>`:""}</div></div>`}).join(""):`<div class="empty">Aucune commande pour l'instant.<br>Elles apparaîtront ici dès qu'un client commande.</div>`;
 }
@@ -83,6 +144,11 @@ document.addEventListener("click",async e=>{
  if(t.id==="out"){key="";try{sessionStorage.removeItem("ngk")}catch(x){}location.reload()}
  if(t.id==="refresh")load();
  if(t.id==="csv")exporter();
+ if(t.dataset.edit)ouvrirEdit(t.dataset.edit);
+ if(t.dataset.del){
+  if(!confirm("Supprimer définitivement la commande "+t.dataset.del+" ? Cette action est irréversible."))return;
+  t.disabled=true;try{await api({method:"DELETE",body:JSON.stringify({ref:t.dataset.del})});await load()}catch(x){alert(x.message);t.disabled=false}
+ }
  if(t.dataset.st){
   if(t.dataset.st==="annulee"&&!confirm("Annuler la commande "+t.dataset.ref+" ?"))return;
   t.disabled=true;try{await api({method:"POST",body:JSON.stringify({ref:t.dataset.ref,status:t.dataset.st})});await load()}catch(x){alert(x.message);t.disabled=false}
@@ -93,6 +159,7 @@ $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 function exporter(){
  const cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
  let rows,name;
+ if(tab==="st")tab="o";
  if(tab==="s"){rows=[["E-mail","Date"],...data.subs.map(s=>[s.email,s.date])];name="abonnes"}
  else{rows=[["Référence","Date","Statut","Client","Téléphone","Adresse","Produits","Livraison","Total","Paiement"],...data.orders.map(o=>[o.ref,o.createdAt,ST[o.status]||o.status,o.nom,o.tel,o.adr,(o.items||[]).map(i=>i.q+"x "+i.n).join("; "),o.liv,o.total,o.method])];name="commandes"}
  const blob=new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
