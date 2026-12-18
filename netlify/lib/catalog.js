@@ -130,11 +130,15 @@ const TITRES = {
 };
 export async function envoyer(txt, extra) {
   const jobs = [];
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
-    jobs.push(fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: txt })
-    }));
+  // TELEGRAM_CHAT_ID peut contenir plusieurs identifiants séparés par des virgules : chacun reçoit le message
+  const ids = String(process.env.TELEGRAM_CHAT_ID || "").split(",").map(x => x.trim()).filter(Boolean);
+  if (process.env.TELEGRAM_BOT_TOKEN) {
+    for (const id of ids) {
+      jobs.push(fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: id, text: txt })
+      }));
+    }
   }
   if (process.env.SHEET_WEBHOOK && extra) {
     jobs.push(fetch(process.env.SHEET_WEBHOOK, {
