@@ -15,8 +15,8 @@ export const F = n => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") +
 export const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 export const JEKO = "https://api.jeko.africa/partner_api";
 export const jekoHeaders = () => ({
-  "X-API-KEY": process.env.JEKO_API_KEY,
-  "X-API-KEY-ID": process.env.JEKO_API_KEY_ID,
+  "X-API-KEY": (process.env.JEKO_API_KEY || "").trim(),
+  "X-API-KEY-ID": (process.env.JEKO_API_KEY_ID || "").trim(),
   "Content-Type": "application/json"
 });
 

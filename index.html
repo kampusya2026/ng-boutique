@@ -343,9 +343,9 @@ document.addEventListener("click",e=>{
   order={ref,items,liv,fee,total:sub()+fee,nom:$("fNom").value.trim(),tel:$("fTel").value.trim(),adr:$("fAdr").value.trim(),note:$("fNote").value.trim(),method,pm:M[method]};
   t.disabled=true;t.textContent="Connexion à Jèko…";
   fetch(CONFIG.api+"/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cart,liv,method,nom:order.nom,tel:order.tel,adr:order.adr,note:order.note})})
-   .then(r=>r.json().then(j=>{if(!r.ok||!j.redirectUrl)throw new Error(j.error||"Erreur");return j}))
+   .then(r=>r.json().then(j=>{if(!r.ok||!j.redirectUrl)throw new Error(j.detail||j.error||"Erreur");return j}))
    .then(j=>{location.href=j.redirectUrl})
-   .catch(()=>{toast("Paiement en ligne indisponible, paiement manuel proposé");step="pay";paint()});
+   .catch(err=>{console.error(err);toast("Paiement en ligne indisponible ("+(err.message||"erreur")+")");step="pay";paint()});
  }
  if(t.dataset.cp){navigator.clipboard?.writeText(t.dataset.cp).then(()=>toast("Copié"),()=>toast(t.dataset.cp))}
  if(t.id==="confirm"){

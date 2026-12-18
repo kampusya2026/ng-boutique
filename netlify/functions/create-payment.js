@@ -6,6 +6,12 @@ export default async (req) => {
   let b;
   try { b = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
 
+  const manquantes = ["JEKO_API_KEY", "JEKO_API_KEY_ID", "JEKO_STORE_ID"].filter(k => !process.env[k] || !process.env[k].trim());
+  if (manquantes.length) {
+    console.error("Variables manquantes :", manquantes.join(", "));
+    return json({ error: "Configuration incomplète", detail: "variable manquante : " + manquantes.join(", ") }, 500);
+  }
+
   const nom = String(b.nom || "").trim().slice(0, 80);
   const tel = String(b.tel || "").trim().slice(0, 30);
   const adr = String(b.adr || "").trim().slice(0, 200);
@@ -32,7 +38,7 @@ export default async (req) => {
     method: "POST",
     headers: jekoHeaders(),
     body: JSON.stringify({
-      storeId: process.env.JEKO_STORE_ID,
+      storeId: process.env.JEKO_STORE_ID.trim(),
       amountCents: total * 100,
       currency: "XOF",
       reference: ref,
@@ -49,7 +55,8 @@ export default async (req) => {
   const pr = await r.json().catch(() => ({}));
   if (!r.ok || !pr.redirectUrl) {
     console.error("Jèko a refusé la demande", r.status, pr);
-    return json({ error: "Le paiement n'a pas pu démarrer. Réessayez dans un instant." }, 502);
+    const code = pr.code || pr.error || pr.message || "";
+    return json({ error: "Le paiement n'a pas pu démarrer. Réessayez dans un instant.", detail: "Jèko " + r.status + (code ? " : " + (typeof code === "string" ? code : JSON.stringify(code)).slice(0, 120) : "") }, 502);
   }
 
   const order = { ref, items, liv, fee, total, nom, tel, adr, note, method, jekoId: pr.id, status: "pending", createdAt: d.toISOString() };
