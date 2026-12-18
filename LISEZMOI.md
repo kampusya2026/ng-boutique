@@ -45,3 +45,12 @@ function doPost(e){
 Panier > coordonnées > choix de l'opérateur > page de paiement Jèko > retour sur le site avec confirmation automatique.
 Le serveur recalcule toujours le total à partir des prix officiels : un client ne peut pas modifier le montant.
 Chaque paiement validé est enregistré (Netlify Blobs) et signalé par Telegram et/ou Google Sheet.
+
+
+## Modes de paiement (mise à jour)
+
+- **Paiement à la livraison** : disponible tout de suite (Abidjan et retrait sur place, voir `CONFIG.cod` dans `index.html`).
+- **Mobile money manuel** : renseigner `wave`, `orange`, `mtn`, `moov` ou `djamo` dans `CONFIG` (index.html). Un mode vide n'est pas proposé.
+- **Jèko (paiement en ligne)** : passer `CONFIG.jeko` à `true` quand l'API partenaire de Jèko sera réactivée (elle répond « partner_api_disabled » pour l'instant).
+- Les commandes sont enregistrées dans Netlify Blobs. Pour les recevoir : variables `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`, ou `SHEET_WEBHOOK`. Sinon, le client les envoie aussi sur WhatsApp.
+- Les e-mails des abonnés (bannière et pied de page) vont dans Blobs `abonnes` et dans les mêmes notifications.

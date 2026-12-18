@@ -11,6 +11,10 @@ export const PRODUITS = {
 };
 export const LIVRAISON = { "Abidjan": 1500, "Hors Abidjan (expédition)": 3000, "Retrait sur place": 0 };
 export const METHODES = { wave: "Wave", orange: "Orange Money", mtn: "MTN MoMo", moov: "Moov Money", djamo: "Djamo" };
+// Modes sans Jèko : paiement à la livraison, mobile money manuel, paiement à l'avance
+export const AUTRES = { cod: "Paiement à la livraison", avance: "Paiement à l'avance", ...METHODES };
+// Zones où le paiement à la livraison est autorisé (à garder identique à CONFIG.cod dans index.html)
+export const CODZONES = ["Abidjan", "Retrait sur place"];
 export const F = n => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " F";
 export const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 export const JEKO = "https://api.jeko.africa/partner_api";
@@ -21,9 +25,13 @@ export const jekoHeaders = () => ({
 });
 
 // Notifications gratuites (facultatives) : Telegram et Google Sheet
-export async function notifier(order) {
-  const lignes = order.items.map(i => `• ${i.q} x ${i.n} = ${F(i.q * i.p)}`).join("\n");
-  const txt = `✅ COMMANDE PAYÉE ${order.ref}\n\n${lignes}\nLivraison (${order.liv}) : ${F(order.fee)}\nTOTAL : ${F(order.total)}\nPayé via ${METHODES[order.method] || order.method}\n\nClient : ${order.nom}\nTél : ${order.tel}\nAdresse : ${order.adr}${order.note ? "\nMessage : " + order.note : ""}`;
+const TITRES = {
+  paid: "COMMANDE PAYEE EN LIGNE",
+  a_livrer: "NOUVELLE COMMANDE : A ENCAISSER A LA LIVRAISON",
+  a_verifier: "NOUVELLE COMMANDE : PAIEMENT MOBILE MONEY A VERIFIER",
+  avance: "NOUVELLE COMMANDE : PAIEMENT A L'AVANCE A ORGANISER"
+};
+export async function envoyer(txt, extra) {
   const jobs = [];
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
     jobs.push(fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -31,11 +39,16 @@ export async function notifier(order) {
       body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: txt })
     }));
   }
-  if (process.env.SHEET_WEBHOOK) {
+  if (process.env.SHEET_WEBHOOK && extra) {
     jobs.push(fetch(process.env.SHEET_WEBHOOK, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...order, produits: order.items.map(i => `${i.q} x ${i.n}`).join(", ") })
+      body: JSON.stringify(extra)
     }));
   }
   await Promise.allSettled(jobs);
+}
+export async function notifier(order) {
+  const lignes = order.items.map(i => `- ${i.q} x ${i.n} = ${F(i.q * i.p)}`).join("\n");
+  const txt = `${TITRES[order.status] || "COMMANDE"} ${order.ref}\n\n${lignes}\nLivraison (${order.liv}) : ${F(order.fee)}\nTOTAL : ${F(order.total)}\nMode : ${AUTRES[order.method] || order.method}${order.tx ? "\nTransaction : " + order.tx : ""}\n\nClient : ${order.nom}\nTel : ${order.tel}\nAdresse : ${order.adr}${order.note ? "\nMessage : " + order.note : ""}`;
+  await envoyer(txt, { type: "commande", ...order, produits: order.items.map(i => `${i.q} x ${i.n}`).join(", ") });
 }

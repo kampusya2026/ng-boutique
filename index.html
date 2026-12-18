@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#D9327E">
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <title>Natural Growth by Esdras</title>
-<meta name="claude:search" content="Boutique en ligne de soins capillaires 100% naturels Natural Growth : catalogue de six produits et gamme complète, panier, commande et paiement sécurisé via Jèko (Wave, Orange Money, MTN, Moov, Djamo). Site rose et lavande, animé, pensé pour mobile, avec envoi de la commande sur WhatsApp.">
+<meta name="claude:search" content="Boutique en ligne de soins capillaires 100% naturels Natural Growth : catalogue de six produits et gamme complète, panier, commande et paiement à la livraison ou par mobile money. Site rose et lavande, animé, pensé pour mobile, avec envoi de la commande sur WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Poppins:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +34,7 @@ a{color:inherit}img{max-width:100%;display:block}
 header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--lav) 30%,transparent)}
 header .w{display:flex;align-items:center;gap:16px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px Oswald,sans-serif;color:var(--pink)}
-.brand img{width:44px;height:auto}
+.brand img{width:58px;height:auto}
 nav{display:flex;gap:22px;margin-left:auto}nav a{text-decoration:none;font-weight:500;font-size:15px}nav a:hover{color:var(--pink)}
 .cartb{position:relative;width:48px;height:48px;border-radius:50%;border:0;background:var(--rose);color:var(--pink);cursor:pointer;display:grid;place-items:center}
 .cartb b{position:absolute;top:-2px;right:-2px;background:var(--pink);color:#fff;font-size:12px;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;padding:0 5px}
@@ -40,7 +42,7 @@ nav{display:flex;gap:22px;margin-left:auto}nav a{text-decoration:none;font-weigh
 @media(max-width:760px){nav{display:none}.cartb{margin-left:auto}}
 </style>
 <header><div class="w">
-<a class="brand" href="#top"><img src="img/logo.webp" alt="Logo Natural Growth">Natural Growth</a>
+<a class="brand" href="#top"><img src="img/logo-icon.webp" alt="Logo Natural Growth">Natural Growth</a>
 <nav><a href="#produits">Produits</a><a href="#histoire">Notre histoire</a><a href="#paiement">Paiement</a><a href="#contact">Contact</a></nav>
 <button class="cartb" id="openCart" aria-label="Ouvrir le panier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><b id="count">0</b></button>
 </div></header>
@@ -48,6 +50,7 @@ nav{display:flex;gap:22px;margin-left:auto}nav a{text-decoration:none;font-weigh
 <style>
 .hero{background:linear-gradient(160deg,var(--rose) 0%,var(--lavl) 100%);position:relative;overflow:hidden}
 .hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:24px;min-height:calc(100vh - 68px);max-height:860px;padding-top:32px}
+.herologo{display:block;width:150px;height:auto;background:#fff;border-radius:24px;padding:10px;box-shadow:0 10px 30px #8f8fd633;margin-bottom:18px}
 .hero h1{font-size:clamp(46px,8vw,96px);color:var(--pink);letter-spacing:.5px}
 .hero h1 span{display:block;font-size:.42em;color:var(--ink);font-weight:500;letter-spacing:4px}
 .hero p{font-size:18px;max-width:46ch;color:var(--mut)}
@@ -60,14 +63,15 @@ nav{display:flex;gap:22px;margin-left:auto}nav a{text-decoration:none;font-weigh
 .badge b{display:block;font:700 22px Oswald,sans-serif;color:var(--pink)}
 .b1{left:-6%;top:28%}.b2{right:-4%;bottom:18%;animation-delay:1.5s}
 @keyframes float{50%{transform:translateY(-12px)}}
-@media(max-width:760px){.hero .w{grid-template-columns:1fr;min-height:0;max-height:none;text-align:center}.hero p{margin:auto}.hero .cta,.chips{justify-content:center}.hero .pic img{max-height:420px}.b1{left:0}.b2{right:0}}
+@media(max-width:760px){.herologo{margin-inline:auto;width:130px}.hero .w{grid-template-columns:1fr;min-height:0;max-height:none;text-align:center}.hero p{margin:auto}.hero .cta,.chips{justify-content:center}.hero .pic img{max-height:420px}.b1{left:0}.b2{right:0}}
 </style>
 <section class="hero" id="top"><div class="w">
 <div class="rv">
+<img class="herologo" src="img/logo.webp" alt="Natural Growth : la santé de vos cheveux, notre priorité" width="150" height="130">
 <h1><span>GROWTH NATURAL INDUSTRIES</span>Natural Growth</h1>
 <p>La santé de vos cheveux, notre priorité. Des soins 100% naturels, faits de graines, de plantes et d'huiles essentielles, pour faire pousser et fortifier vos cheveux.</p>
 <div class="cta"><a class="btn bp" href="#produits">Acheter maintenant</a><a class="btn bo" href="#gamme">Gamme complète à 18 500 F</a></div>
-<div class="chips"><span>100% bio</span><span>Sans effets secondaires</span><span>Livraison à Abidjan</span></div>
+<div class="chips"><span>100% bio</span><span>Sans effets secondaires</span><span>Paiement à la livraison à Abidjan</span></div>
 </div>
 <div class="pic"><img src="img/ceo.webp" alt="Esdras, fondatrice de Natural Growth"><div class="badge b1"><b>3 500+</b>abonnés Instagram</div><div class="badge b2"><b>6 soins</b>essentiels</div></div>
 </div></section>
@@ -97,7 +101,7 @@ nav{display:flex;gap:22px;margin-left:auto}nav a{text-decoration:none;font-weigh
 .more{background:none;border:0;color:var(--lav);font:600 14px Poppins;cursor:pointer;padding:0;text-align:left;min-height:32px}
 </style>
 <section id="produits"><div class="w">
-<div class="head rv"><h2>Nos soins</h2><p>Choisissez vos produits, ajoutez-les au panier et payez directement avec votre mobile money.</p></div>
+<div class="head rv"><h2>Nos soins</h2><p>Choisissez vos produits, ajoutez-les au panier, puis payez à la livraison ou par mobile money.</p></div>
 <div class="grid" id="grid"></div>
 </div></section>
 
@@ -155,13 +159,13 @@ nav{display:flex;gap:22px;margin-left:auto}nav a{text-decoration:none;font-weigh
 .op{padding:10px 18px;border-radius:999px;font-weight:600;color:#fff;font-size:15px}
 </style>
 <section id="paiement"><div class="w">
-<div class="head rv"><h2>Payer, c'est simple</h2><p>Paiement sécurisé par Jèko, la fintech ivoirienne. Confirmation instantanée.</p></div>
+<div class="head rv"><h2>Commander, c'est simple</h2><p>Quelques touches, sans compte à créer.</p></div>
 <div class="steps">
 <div class="step rv"><i>1</i><h3>Je remplis mon panier</h3><p>Ajoutez vos soins et indiquez où vous livrer.</p></div>
-<div class="step rv"><i>2</i><h3>Je paie sur mon téléphone</h3><p>Wave, Orange Money, MTN, Moov ou Djamo, sur une page de paiement sécurisée.</p></div>
-<div class="step rv"><i>3</i><h3>C'est confirmé</h3><p>Le paiement est validé automatiquement et Natural Growth reçoit votre commande pour la livrer.</p></div>
+<div class="step rv"><i>2</i><h3>Je choisis comment payer</h3><p>À la livraison (Abidjan) ou par mobile money. Le montant exact s'affiche avant de valider.</p></div>
+<div class="step rv"><i>3</i><h3>La boutique vous appelle</h3><p>Natural Growth reçoit votre commande et vous contacte pour la livraison.</p></div>
 </div>
-<div class="ops"><span class="op" style="background:#1DC4FF">Wave</span><span class="op" style="background:#FF7900">Orange Money</span><span class="op" style="background:#FFCB05;color:#1a1a1a">MTN MoMo</span><span class="op" style="background:#0066B3">Moov Money</span><span class="op" style="background:#2B1838">Djamo</span></div>
+<div class="ops" id="ops"></div>
 </div></section>
 
 <style>
@@ -169,13 +173,24 @@ footer{background:var(--ink);color:#F6EEF8;padding:56px 0 28px}
 :root[data-theme=dark] footer{background:#0f0a15}
 footer .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
 footer h3{color:var(--rose);font-size:20px}footer p{margin:4px 0;font-size:15px;color:#d8c9e2}
+footer .nl{display:grid;gap:10px;margin-top:8px}footer .nl input[type=email]{background:#ffffff14;color:#fff;border-color:#ffffff33}footer .nl input::placeholder{color:#c9b8d4}
+.nlc{display:flex!important;gap:8px;align-items:flex-start;font-size:12px!important;font-weight:400!important;color:#d8c9e2;margin:0!important}.nlc input{width:auto;margin-top:3px;flex:none}
+#nlMsg{font-size:13px;margin:0;min-height:1em}footer a{text-decoration:underline}
+.priv{grid-column:1/-1;font-size:13px;color:#d8c9e2}.priv summary{cursor:pointer;min-height:32px}.priv p{max-width:70ch}
 footer .cp{grid-column:1/-1;border-top:1px solid #ffffff22;padding-top:18px;font-size:13px;color:#a995b8}
 </style>
 <footer id="contact"><div class="w">
-<div><img src="img/logo.webp" alt="" style="width:110px;background:#fff;border-radius:16px;padding:6px"></div>
+<div><img src="img/logo.webp" alt="Logo Natural Growth" style="width:150px;background:#fff;border-radius:18px;padding:8px" loading="lazy"></div>
 <div><h3>Contact</h3><p>Infoline : <a href="tel:+2250170748482">01 70 74 84 82</a></p><p>WhatsApp : <a id="waFoot" href="#">écrire à Natural Growth</a></p></div>
 <div><h3>Réseaux</h3><p><a href="https://www.tiktok.com/@naturalgrowth_by_esdras">TikTok @naturalgrowth_by_esdras</a></p><p><a href="https://www.instagram.com/naturalgrowth_by_esdras">Instagram @naturalgrowth_by_esdras</a></p></div>
-<div class="cp">© Natural Growth by Esdras. Soins capillaires 100% naturels, Abidjan.</div>
+<div><h3>Restez informée</h3><p>Nos offres et conseils cheveux, par e-mail.</p>
+<form id="nl" class="nl"><input type="text" id="nlSite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<input id="nlMail" type="email" required placeholder="Votre e-mail" autocomplete="email" aria-label="Votre e-mail">
+<label class="nlc"><input type="checkbox" id="nlOk" required> J'accepte de recevoir les offres de Natural Growth. Désabonnement possible à tout moment.</label>
+<button class="btn bp" type="submit">Je m'abonne</button><p id="nlMsg" role="status"></p></form></div>
+<details class="priv" id="confidentialite"><summary>Confidentialité et cookies</summary>
+<p>Ce site n'utilise aucun cookie publicitaire ni traceur. Il garde seulement votre panier sur votre appareil. Vos coordonnées de commande servent uniquement à livrer votre commande. Votre e-mail n'est enregistré que si vous vous abonnez vous-même. Pour vous désabonner ou faire supprimer vos données, écrivez-nous sur WhatsApp.</p></details>
+<div class="cp">© Natural Growth by Esdras. Soins capillaires 100% naturels, Abidjan.<br>Site réalisé par l'agence <a href="https://www.nmaw.net" target="_blank" rel="noopener">NMAW</a>, communication et stratégie digitale.</div>
 </div></footer>
 
 <!-- Fiche produit -->
@@ -201,12 +216,12 @@ footer .cp{grid-column:1/-1;border-top:1px solid #ffffff22;padding-top:18px;font
 .db{flex:1;overflow:auto;padding:16px 20px}
 .it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--lavl)}
 .it img{width:64px;height:64px;object-fit:cover;border-radius:12px}.it b{display:block;font-size:15px}.it small{color:var(--mut)}
-.df{padding:16px 20px;border-top:1px solid var(--lavl);display:grid;gap:12px}
+.df{padding:14px 20px;border-top:1px solid var(--lavl);display:grid;gap:8px}#back,#back2{min-height:40px;font-size:14px}
 .tot{display:flex;justify-content:space-between;font:700 22px Oswald,sans-serif}
 .empty{text-align:center;color:var(--mut);padding:40px 0}
 form label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 input,select,textarea{width:100%;font:16px Poppins,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--lavl);background:var(--bg);color:var(--ink)}
-.pm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pm{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}.pm small{display:block;font-weight:400;color:var(--mut);font-size:12px}.pm label{align-items:flex-start!important}.pm input{margin-top:4px}
 .pm label{margin:0;border:2px solid var(--lavl);border-radius:14px;padding:12px;cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:600}
 .pm input{width:auto}.pm label:has(input:checked){border-color:var(--pink);background:var(--rose)}
 .pay{background:var(--lavl);border-radius:18px;padding:18px;margin:8px 0}
@@ -223,6 +238,18 @@ input,select,textarea{width:100%;font:16px Poppins,sans-serif;padding:12px 14px;
 <div class="db" id="dBody"></div>
 <div class="df" id="dFoot"></div>
 </aside>
+<style>
+.cb{position:fixed;left:16px;right:16px;bottom:16px;z-index:36;max-width:520px;background:var(--card);color:var(--ink);border-radius:22px;padding:14px 16px;box-shadow:0 18px 50px #2b183855;display:grid;gap:8px;transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cb.on{transform:none}.cb[hidden]{display:none}.cb p{margin:0;font-size:14px}.cb .s{font-size:12px;color:var(--mut)}
+.cb form{display:grid;gap:8px}.cb .btn{min-height:44px;font-size:15px;padding:0 12px}.cb .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cb input{padding:10px 14px}
+@media(min-width:700px){.cb{left:20px;right:auto}}
+</style>
+<div class="cb" id="cb" hidden role="dialog" aria-label="Cookies et e-mail">
+<p><b>Cookies et vie privée.</b> Ce site garde seulement votre panier sur votre appareil, sans traceur. <a href="#confidentialite" id="cbMore">En savoir plus</a></p>
+<form id="cbForm"><input id="cbMail" type="email" placeholder="Votre e-mail (facultatif)" autocomplete="email" aria-label="E-mail (facultatif)">
+<p class="s">En renseignant votre e-mail, vous acceptez de recevoir les offres de Natural Growth. Désabonnement à tout moment.</p>
+<div class="r2"><button class="btn bp" type="submit" id="cbYes">Accepter</button><button class="btn bo" id="cbNo" type="button">Refuser</button></div></form>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -232,12 +259,15 @@ input,select,textarea{width:100%;font:16px Poppins,sans-serif;padding:12px 14px;
    Tous les paiements arrivent directement sur ces comptes.
    ========================================================= */
 const CONFIG={
-  whatsapp:"2250170748482",            // numéro WhatsApp qui reçoit les commandes (format 225XXXXXXXXXX)
-  wave:"",                             // lien marchand Wave Business, ex. https://pay.wave.com/m/M_ci_xxxx/c/ci/
-  orange:"07 00 00 00 00",             // numéro Orange Money (marchand ou perso)
-  moov:"01 70 74 84 82",               // numéro Moov Money
-  djamo:"",                            // lien de paiement Djamo Business (accepte Wave, Orange, MTN, Moov, carte)
-  api:"/api",                          // paiement Jèko via les fonctions Netlify (clés API stockées côté serveur, jamais ici)
+  whatsapp:"2250170748482",            // numéro WhatsApp qui reçoit aussi les commandes (format 225XXXXXXXXXX)
+  jeko:false,                          // mettre true quand l'API Jèko sera réactivée : paiement en ligne automatique
+  cod:["Abidjan","Retrait sur place"], // zones où le paiement à la livraison est autorisé
+  wave:"",                             // lien marchand Wave Business (https://pay.wave.com/m/...) ou numéro. Vide = non proposé
+  orange:"",                           // numéro Orange Money. Vide = non proposé
+  mtn:"",                              // numéro MTN MoMo. Vide = non proposé
+  moov:"",                             // numéro Moov Money. Vide = non proposé
+  djamo:"",                            // lien de paiement Djamo Business. Vide = non proposé
+  api:"/api",                          // fonctions Netlify (clés Jèko stockées côté serveur, jamais ici)
   livraison:{"Abidjan":1500,"Hors Abidjan (expédition)":3000,"Retrait sur place":0}
 };
 
@@ -251,6 +281,31 @@ const P=[
  {id:"gamme",n:"La Gamme Complète",t:"Pack 6 soins",p:18500,b:"Les 6 soins essentiels réunis.",d:"Les 6 soins essentiels pour des cheveux en parfaite santé : élixir, lotion, baume, crème, masque et shampoing.",u:"Suivez la routine indiquée sur chaque produit."}
 ];
 const M={wave:"Wave",orange:"Orange Money",mtn:"MTN MoMo",moov:"Moov Money",djamo:"Djamo"};
+const L={cod:"Paiement à la livraison",avance:"Paiement à l'avance",...M};
+const OPC={wave:"#1DC4FF",orange:"#FF7900",mtn:"#FFCB05",moov:"#0066B3",djamo:"#2B1838"};
+function methods(liv){
+ const l=[];
+ if(CONFIG.cod.includes(liv))l.push(["cod","Payer à la livraison","Vous payez à la réception de votre commande"]);
+ if(CONFIG.jeko)Object.entries(M).forEach(([k,v])=>l.push([k,v,"Paiement en ligne sécurisé"]));
+ else{
+  if(CONFIG.wave)l.push(["wave","Wave","Paiement mobile"]);
+  if(CONFIG.orange)l.push(["orange","Orange Money","Transfert mobile"]);
+  if(CONFIG.mtn)l.push(["mtn","MTN MoMo","Transfert mobile"]);
+  if(CONFIG.moov)l.push(["moov","Moov Money","Transfert mobile"]);
+  if(CONFIG.djamo)l.push(["djamo","Djamo","Lien de paiement"]);
+ }
+ if(!l.some(m=>m[0]!=="cod"))l.push(["avance","Payer à l'avance","La boutique vous envoie les modalités"]);
+ return l;
+}
+const pmHTML=(liv,sel)=>{const l=methods(liv),s=l.some(m=>m[0]===sel)?sel:l[0][0];return l.map(m=>`<label><input type="radio" name="pm" value="${m[0]}"${m[0]===s?" checked":""}><span><b>${m[1]}</b><small>${m[2]}</small></span></label>`).join("")};
+const curPm=()=>document.querySelector("input[name=pm]:checked")?.value;
+const isOnline=m=>CONFIG.jeko&&!!M[m];
+function foot(){
+ const fee=CONFIG.livraison[$("fLiv").value]||0,m=curPm(),on=isOnline(m),man=!on&&m!=="cod"&&m!=="avance";
+ $("toPay").textContent=on?"Payer maintenant":man?"Continuer vers le paiement":m==="cod"?"Confirmer ma commande":"Envoyer ma commande";
+ $("payNote").textContent=m==="cod"?"Vous payez "+F(sub()+fee)+" à la livraison.":on?"Paiement sécurisé par Jèko.":man?"Les instructions de paiement s'affichent à l'étape suivante.":"La boutique vous contacte pour organiser le paiement.";
+ $("liveTot").textContent=F(sub()+fee);
+}
 const F=n=>n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g," ")+" F";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -258,7 +313,7 @@ let cart={};try{cart=JSON.parse(localStorage.getItem("ng_cart")||"{}")}catch(e){
 let step="cart",order=null;
 const save=()=>{try{localStorage.setItem("ng_cart",JSON.stringify(cart))}catch(e){}};
 
-$("mq").innerHTML=Array(2).fill(["100% bio","Sans effets secondaires","Plus de 10 graines et plantes","Fait en Côte d'Ivoire","Paiement Wave · Orange · MTN · Moov · Djamo"].map(s=>`<span>${s}</span><span>✦</span>`).join("")).join("");
+$("mq").innerHTML=Array(2).fill(["100% bio","Sans effets secondaires","Plus de 10 graines et plantes","Fait en Côte d'Ivoire","Paiement à la livraison · Mobile money"].map(s=>`<span>${s}</span><span>✦</span>`).join("")).join("");
 
 $("grid").innerHTML=P.filter(p=>p.id!=="gamme").map(p=>`<article class="card rv"><div class="im" data-open="${p.id}"><img src="img/${p.id}.webp" alt="${p.n}" loading="lazy"><span class="tag">${p.t}</span></div><div class="bd"><h3>${p.n}</h3><p class="ben">${p.b}</p><button class="more" data-open="${p.id}">Voir la fiche et l'utilisation</button><div class="row"><span class="price">${F(p.p)}</span><button class="btn bp add" data-add="${p.id}">Ajouter</button></div></div></article>`).join("");
 
@@ -292,35 +347,46 @@ function paint(){
   <label for="fTel">Téléphone (WhatsApp de préférence)</label><input id="fTel" required inputmode="tel" autocomplete="tel" placeholder="07 00 00 00 00">
   <label for="fLiv">Livraison</label><select id="fLiv">${liv}</select>
   <label for="fAdr">Commune, quartier et repère</label><input id="fAdr" required placeholder="Cocody Angré, près de la pharmacie…">
-  <label>Je paie avec</label><div class="pm">
-  ${Object.entries(M).map(([k,v],i)=>`<label><input type="radio" name="pm" value="${k}"${i?"":" checked"}>${v}</label>`).join("")}</div>
+  <label>Je paie avec</label><div class="pm" id="pmBox">${pmHTML(Object.keys(CONFIG.livraison)[0])}</div>
   <label for="fNote">Message (facultatif)</label><textarea id="fNote" rows="2"></textarea></form>`;
-  Ft.innerHTML=`<div class="tot"><span>Total</span><span id="liveTot">${F(sub()+(CONFIG.livraison[Object.keys(CONFIG.livraison)[0]]||0))}</span></div><button class="btn bp" id="toPay">Payer maintenant</button><p class="note" style="margin:0;text-align:center">Paiement sécurisé par Jèko</p><button class="btn bo" id="back">Retour au panier</button>`;
+  Ft.innerHTML=`<div class="tot"><span>Total</span><span id="liveTot"></span></div><button class="btn bp" id="toPay">Continuer</button><p class="note" id="payNote" style="margin:0;text-align:center"></p><button class="btn bo" id="back">Retour au panier</button>`;
+  foot();
  }
  if(step==="pay"){
   const o=order;$("dTitle").textContent="Paiement";
   let how="";
-  if(o.pm==="Wave") how=CONFIG.wave?`<a class="btn bp" style="width:100%" href="${esc(CONFIG.wave)}${CONFIG.wave.includes("?")?"&":"?"}amount=${o.total}" target="_blank" rel="noopener">Payer ${F(o.total)} avec Wave</a><p class="note">L'application Wave s'ouvre. Vérifiez que le montant est bien ${F(o.total)}, puis validez.</p>`:`<p>Lien Wave à configurer. Envoyez ${F(o.total)} au numéro Wave de Natural Growth.</p>`;
-  if(o.pm==="Orange Money") how=`<p>Envoyez le montant exact par transfert Orange Money (#144#) au :</p><div class="nb">${esc(CONFIG.orange)} <button class="cpy" data-cp="${esc(CONFIG.orange.replace(/\s/g,""))}">Copier</button></div>`;
-  if(o.pm==="Moov Money") how=`<p>Envoyez le montant exact par transfert Moov Money au :</p><div class="nb">${esc(CONFIG.moov)} <button class="cpy" data-cp="${esc(CONFIG.moov.replace(/\s/g,""))}">Copier</button></div>`;
-  if(o.pm==="MTN MoMo") how=`<p>Paiement MTN disponible uniquement en ligne. Choisissez un autre moyen ou réessayez plus tard.</p>`;
-  if(o.pm==="Djamo") how=CONFIG.djamo?`<a class="btn bp" style="width:100%" href="${esc(CONFIG.djamo)}" target="_blank" rel="noopener">Payer ${F(o.total)} via Djamo</a><p class="note">Djamo accepte Wave, Orange, MTN, Moov et la carte bancaire.</p>`:`<p>Lien Djamo à configurer.</p>`;
+  const num=(lab,n)=>`<p>Envoyez le montant exact par transfert ${lab} au :</p><div class="nb">${esc(n)} <button class="cpy" data-cp="${esc(n.replace(/\s/g,""))}">Copier</button></div>`;
+  const lien=(u,t)=>`<a class="btn bp" style="width:100%" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  if(o.method==="wave")how=CONFIG.wave.startsWith("http")?lien(CONFIG.wave+(CONFIG.wave.includes("?")?"&":"?")+"amount="+o.total,"Payer "+F(o.total)+" avec Wave")+`<p class="note">L'application Wave s'ouvre. Vérifiez que le montant est bien ${F(o.total)}, puis validez.</p>`:num("Wave",CONFIG.wave);
+  if(o.method==="orange")how=num("Orange Money",CONFIG.orange);
+  if(o.method==="mtn")how=num("MTN MoMo",CONFIG.mtn);
+  if(o.method==="moov")how=num("Moov Money",CONFIG.moov);
+  if(o.method==="djamo")how=lien(CONFIG.djamo,"Payer "+F(o.total)+" via Djamo")+`<p class="note">Djamo accepte Wave, Orange, MTN, Moov et la carte bancaire.</p>`;
   B.innerHTML=`<div class="pay"><div>Montant à payer</div><div class="amt">${F(o.total)}</div><div>Référence : <b class="ref">${o.ref}</b> <button class="cpy" data-cp="${o.ref}">Copier</button></div></div>
   ${how}
   <form id="fPay"><label for="fTx">Après le paiement : ID de transaction ou numéro utilisé</label><input id="fTx" required placeholder="Ex. T2412… ou 07 12 34 56 78"></form>
-  <p class="note">Votre commande et vos coordonnées partent sur le WhatsApp de Natural Growth, qui vérifie le paiement et vous rappelle pour la livraison.</p>`;
-  Ft.innerHTML=`<button class="btn bp" id="confirm">Confirmer ma commande sur WhatsApp</button><button class="btn bo" id="back2">Modifier</button>`;
+  <p class="note">Dès que vous confirmez, la boutique reçoit votre commande, vérifie le paiement et vous rappelle pour la livraison.</p>`;
+  Ft.innerHTML=`<button class="btn bp" id="confirm">Confirmer ma commande</button><button class="btn bo" id="back2">Modifier</button>`;
  }
- if(step==="done"){
-  $("dTitle").textContent="Merci !";
-  B.innerHTML=`<div class="ok"><h3>Commande ${order.ref} envoyée</h3><p>Si WhatsApp ne s'est pas ouvert, touchez le bouton ci-dessous. Natural Growth vous contacte très vite.</p><a class="btn bp" href="${order.wa}" target="_blank" rel="noopener">Ouvrir WhatsApp</a></div>`;
+  if(step==="done"){
+  const o=order,cod=o.method==="cod";$("dTitle").textContent="Merci !";
+  B.innerHTML=`<div class="ok"><h3>Commande ${esc(o.ref)} ${o.saved?"enregistrée":"prête"}</h3>`+(cod?`<p>Vous paierez <b>${F(o.total)}</b> à la livraison. La boutique vous appelle pour confirmer.</p>`:`<p>La boutique vérifie votre paiement et vous appelle pour la livraison.</p>`)+`<p class="note">${o.saved?"Pour aller plus vite, envoyez-la aussi sur WhatsApp.":"Dernière étape : envoyez la commande sur WhatsApp, sinon la boutique ne la reçoit pas."}</p><a class="btn bp" href="${o.wa}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a></div>`;
   Ft.innerHTML=`<button class="btn bo" id="restart">Retour à la boutique</button>`;
  }
 }
 
 function waMsg(o){
  const l=o.items.map(i=>`• ${i.q} x ${i.n} = ${F(i.q*i.p)}`).join("\n");
- return `*NOUVELLE COMMANDE ${o.ref}*\n\n${l}\nLivraison (${o.liv}) : ${F(o.fee)}\n*TOTAL : ${F(o.total)}*\n\nPaiement : ${o.pm}\nTransaction : ${o.tx}\n\nClient : ${o.nom}\nTél : ${o.tel}\nAdresse : ${o.adr}${o.note?"\nMessage : "+o.note:""}`;
+ return `*NOUVELLE COMMANDE ${o.ref}*\n\n${l}\nLivraison (${o.liv}) : ${F(o.fee)}\n*TOTAL : ${F(o.total)}*\n\nPaiement : ${o.pm}${o.method==="cod"?" (à encaisser à la livraison)":""}${o.tx?"\nTransaction : "+o.tx:""}\n\nClient : ${o.nom}\nTél : ${o.tel}\nAdresse : ${o.adr}${o.note?"\nMessage : "+o.note:""}`;
+}
+function envoyer(o,btn){
+ if(btn){btn.disabled=true;btn.textContent="Envoi en cours…"}
+ const body=JSON.stringify({cart,liv:o.liv,method:o.method,nom:o.nom,tel:o.tel,adr:o.adr,note:o.note,tx:o.tx||""});
+ fetch(CONFIG.api+"/create-order",{method:"POST",headers:{"Content-Type":"application/json"},body})
+  .then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||"Erreur");return j}))
+  .then(j=>{o.ref=j.ref;o.total=j.total;o.saved=true})
+  .catch(err=>{console.error(err);o.saved=false})
+  .then(()=>{o.wa=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waMsg(o))}`;cart={};save();step="done";paint()});
 }
 
 document.addEventListener("click",e=>{
@@ -334,30 +400,33 @@ document.addEventListener("click",e=>{
  if(t.id==="toInfo"){step="info";paint()}
  if(t.id==="back"){step="cart";paint()}
  if(t.id==="back2"){step="info";paint()}
- if(t.id==="toPay"){
+  if(t.id==="toPay"){
   const f=$("fInfo");if(!f.reportValidity())return;
-  const liv=$("fLiv").value,fee=CONFIG.livraison[liv]||0;
+  const liv=$("fLiv").value,fee=CONFIG.livraison[liv]||0,method=curPm();
   const items=Object.entries(cart).map(([k,q])=>{const p=P.find(x=>x.id===k);return{n:p.n,p:p.p,q}});
   const d=new Date(),ref="NG-"+String(d.getDate()).padStart(2,"0")+String(d.getMonth()+1).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-  const method=document.querySelector("input[name=pm]:checked").value;
-  order={ref,items,liv,fee,total:sub()+fee,nom:$("fNom").value.trim(),tel:$("fTel").value.trim(),adr:$("fAdr").value.trim(),note:$("fNote").value.trim(),method,pm:M[method]};
-  t.disabled=true;t.textContent="Connexion à Jèko…";
-  fetch(CONFIG.api+"/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cart,liv,method,nom:order.nom,tel:order.tel,adr:order.adr,note:order.note})})
-   .then(r=>r.json().then(j=>{if(!r.ok||!j.redirectUrl)throw new Error(j.detail||j.error||"Erreur");return j}))
-   .then(j=>{location.href=j.redirectUrl})
-   .catch(err=>{console.error(err);toast("Paiement en ligne indisponible ("+(err.message||"erreur")+")");step="pay";paint()});
+  order={ref,items,liv,fee,total:sub()+fee,nom:$("fNom").value.trim(),tel:$("fTel").value.trim(),adr:$("fAdr").value.trim(),note:$("fNote").value.trim(),method,pm:L[method]};
+  if(isOnline(method)){
+   t.disabled=true;t.textContent="Connexion à Jèko…";
+   fetch(CONFIG.api+"/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cart,liv,method,nom:order.nom,tel:order.tel,adr:order.adr,note:order.note})})
+    .then(r=>r.json().then(j=>{if(!r.ok||!j.redirectUrl)throw new Error(j.detail||j.error||"Erreur");return j}))
+    .then(j=>{location.href=j.redirectUrl})
+    .catch(err=>{console.error(err);toast("Paiement en ligne indisponible, choisissez un autre mode");t.disabled=false;foot()});
+  }else if(method==="cod"||method==="avance"){envoyer(order,t)}
+  else{step="pay";paint()}
  }
  if(t.dataset.cp){navigator.clipboard?.writeText(t.dataset.cp).then(()=>toast("Copié"),()=>toast(t.dataset.cp))}
- if(t.id==="confirm"){
+  if(t.id==="confirm"){
   if(!$("fPay").reportValidity())return;
   order.tx=$("fTx").value.trim();
-  order.wa=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(waMsg(order))}`;
-  window.open(order.wa,"_blank");
-  cart={};save();step="done";paint();
+  envoyer(order,t);
  }
  if(t.id==="restart"){step="cart";closeAll();paint()}
 });
-document.addEventListener("change",e=>{if(e.target.id==="fLiv"&&$("liveTot"))$("liveTot").textContent=F(sub()+(CONFIG.livraison[e.target.value]||0))});
+document.addEventListener("change",e=>{
+ if(e.target.id==="fLiv"){$("pmBox").innerHTML=pmHTML(e.target.value,curPm());foot()}
+ if(e.target.name==="pm")foot();
+});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 function retour(){
  const q=new URLSearchParams(location.search),ref=q.get("commande"),etat=q.get("etat");
@@ -383,6 +452,23 @@ function retour(){
  check();
 }
 retour();
+$("ops").innerHTML=`<span class="op" style="background:#D9327E">Paiement à la livraison (Abidjan)</span>`+methods("Abidjan").filter(m=>OPC[m[0]]).map(m=>`<span class="op" style="background:${OPC[m[0]]};color:${m[0]==="mtn"?"#1a1a1a":"#fff"}">${m[1]}</span>`).join("");
+const abonner=email=>fetch(CONFIG.api+"/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,consent:true,site:""})}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||"Erreur")}));
+$("nl").addEventListener("submit",e=>{
+ e.preventDefault();const m=$("nlMsg");if($("nlSite").value)return;
+ m.textContent="Un instant…";
+ abonner($("nlMail").value.trim()).then(()=>{m.textContent="Merci, vous êtes inscrite !";$("nl").reset()}).catch(()=>{m.textContent="Inscription impossible pour le moment, réessayez plus tard."});
+});
+const cb=$("cb");let seen=null;try{seen=localStorage.getItem("ng_cookies")}catch(e){}
+const closeCb=v=>{cb.classList.remove("on");setTimeout(()=>{cb.hidden=true},500);try{localStorage.setItem("ng_cookies",v)}catch(e){}};
+if(!seen){cb.hidden=false;setTimeout(()=>cb.classList.add("on"),1500)}
+$("cbNo").addEventListener("click",()=>closeCb("non"));
+$("cbMore").addEventListener("click",()=>{$("confidentialite").open=true});
+$("cbForm").addEventListener("submit",e=>{
+ e.preventDefault();const mail=$("cbMail").value.trim();
+ if(mail)abonner(mail).then(()=>toast("Merci, vous êtes inscrite !")).catch(()=>toast("Inscription impossible pour le moment"));
+ closeCb("oui");
+});
 $("waFoot").href=`https://wa.me/${CONFIG.whatsapp}`;
 paint();
 }
