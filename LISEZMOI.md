@@ -64,3 +64,5 @@ Chaque paiement validé est enregistré (Netlify Blobs) et signalé par Telegram
 - Il liste les commandes (statut, client, adresse, bouton WhatsApp), permet de marquer « Paiement reçu », « Livrée » ou « Annulée », affiche les abonnés e-mail et exporte en CSV (Excel).
 
 - Onglet Livraison (admin) : frais par commune d'Abidjan et par destination à l'intérieur du pays, ajout et suppression de zones, case « à la livraison » pour autoriser le paiement à la réception. Pour l'intérieur du pays, le client précise sa ville. Les frais sont lus par le site et recalculés par le serveur.
+
+- Onglet Produits (admin) : ajouter, modifier, masquer ou supprimer des produits, changer les prix, envoyer une photo, mettre une promotion (ancien prix barré, pourcentage affiché automatiquement). Le serveur recalcule toujours les totaux avec les prix enregistrés.

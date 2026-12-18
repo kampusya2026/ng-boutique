@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { PRODUITS, AUTRES, getZones, json, notifier } from "../lib/catalog.js";
+import { AUTRES, getProduits, construireItems, getZones, json, notifier } from "../lib/catalog.js";
 
 // Commande sans paiement en ligne : paiement à la livraison, mobile money manuel ou paiement à l'avance
 export default async (req) => {
@@ -22,9 +22,8 @@ export default async (req) => {
   if (!(method in AUTRES)) return json({ error: "Mode de paiement inconnu" }, 400);
   if (method === "cod" && !zone.cod) return json({ error: "Paiement à la livraison indisponible pour cette zone" }, 400);
 
-  const items = Object.entries(b.cart || {})
-    .filter(([k, q]) => PRODUITS[k] && Number.isInteger(q) && q > 0 && q <= 50)
-    .map(([k, q]) => ({ id: k, n: PRODUITS[k].n, p: PRODUITS[k].p, q }));
+  const { items, manquants } = construireItems(b.cart, await getProduits());
+  if (manquants) return json({ error: "Un produit de votre panier n'est plus disponible. Actualisez la page." }, 409);
   if (!items.length) return json({ error: "Panier vide" }, 400);
   const fee = Number(zone.f) || 0;
   const total = items.reduce((a, i) => a + i.p * i.q, 0) + fee;

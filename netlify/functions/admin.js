@@ -1,6 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
-import { json, PRODUITS, AUTRES, getZones } from "../lib/catalog.js";
+import { json, AUTRES, getZones, getProduits } from "../lib/catalog.js";
 
 // Tableau de bord boutique : liste des commandes et des abonnés, changement de statut.
 // Protégé par la variable Netlify ADMIN_PASSWORD (aucun mot de passe dans le code).
@@ -31,6 +31,7 @@ export default async (req) => {
   if (auth === "non_configure") return json({ error: "ADMIN_PASSWORD absent ou trop court (8 caractères minimum) dans les variables Netlify" }, 503);
   if (auth !== "ok") { await new Promise(r => setTimeout(r, 800)); return json({ error: "Mot de passe incorrect" }, 401); }
 
+  const route = new URL(req.url).searchParams.get("r");
   const commandes = getStore("commandes");
   if (req.method === "GET") {
     const keys = await tout(commandes);
@@ -40,9 +41,9 @@ export default async (req) => {
     const ak = await tout(ab);
     const subs = (await Promise.all(ak.map(k => ab.get(k, { type: "json" })))).filter(Boolean)
       .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-    return json({ orders, subs, zones: await getZones() });
+    return json({ orders, subs, zones: await getZones(), produits: await getProduits(true) });
   }
-  if (req.method === "POST") {
+  if (req.method === "POST" && !route) {
     let b; try { b = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
     if (!STATUTS.includes(b.status)) return json({ error: "Statut inconnu" }, 400);
     const o = await commandes.get(String(b.ref || ""), { type: "json" });
@@ -61,14 +62,46 @@ export default async (req) => {
     if (!zone && b.liv !== o.liv) return json({ error: "Zone inconnue" }, 400);
     if (!(b.method in AUTRES)) return json({ error: "Mode de paiement inconnu" }, 400);
     if (!STATUTS.includes(b.status)) return json({ error: "Statut inconnu" }, 400);
-    const items = Object.entries(b.cart || {}).filter(([k, q]) => PRODUITS[k] && Number.isInteger(q) && q > 0 && q <= 50)
-      .map(([k, q]) => ({ id: k, n: PRODUITS[k].n, p: PRODUITS[k].p, q }));
+    const prods = await getProduits(true), pm = Object.fromEntries(prods.map(p => [p.id, p]));
+    const avant = Object.fromEntries((o.items || []).map(i => [i.id, i]));
+    const items = Object.entries(b.cart || {}).filter(([k, q]) => (pm[k] || avant[k]) && Number.isInteger(q) && q > 0 && q <= 50)
+      .map(([k, q]) => pm[k] ? { id: k, n: pm[k].n, p: pm[k].p, q } : { ...avant[k], q });   // produit supprimé : on garde la ligne d'origine
     if (!items.length) return json({ error: "Une commande doit contenir au moins un produit" }, 400);
     const fee = zone ? Number(zone.f) || 0 : o.fee;   // ancienne zone supprimée : on garde les frais d'origine
     Object.assign(o, { nom, tel, adr, note: String(b.note || "").trim().slice(0, 300), liv: b.liv, fee, method: b.method, status: b.status, items,
       total: items.reduce((a, i) => a + i.p * i.q, 0) + fee, updatedAt: new Date().toISOString() });
     await commandes.setJSON(o.ref, o);
     return json({ ok: true, total: o.total });
+  }
+  if (route === "produits" && req.method === "PATCH") {
+    let b; try { b = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
+    const l = Array.isArray(b.produits) ? b.produits : [], out = [], ids = new Set();
+    const ok = (s, max) => String(s ?? "").trim().slice(0, max);
+    for (const x of l) {
+      const n = ok(x.n, 80), p = Number(x.p), old = Number(x.old || 0);
+      if (!n) return json({ error: "Un produit n'a pas de nom" }, 400);
+      if (!Number.isInteger(p) || p < 0 || p > 10000000) return json({ error: "Prix invalide pour " + n }, 400);
+      if (!Number.isInteger(old) || old < 0 || (old && old <= p)) return json({ error: "L'ancien prix de " + n + " doit être plus élevé que le prix actuel (ou vide)" }, 400);
+      let id = ok(x.id, 40).toLowerCase();
+      if (!/^[a-z0-9-]{2,40}$/.test(id)) id = (n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "produit") + "-" + Math.random().toString(36).slice(2, 6);
+      if (ids.has(id)) return json({ error: "Identifiant en double : " + id }, 400);
+      ids.add(id);
+      const img = ok(x.img, 120);
+      if (img && !/^(img\/[a-z0-9-]+\.webp|\/api\/img\?k=[A-Za-z0-9._-]{6,80})$/.test(img)) return json({ error: "Photo invalide pour " + n }, 400);
+      out.push({ id, n, t: ok(x.t, 30), p, old, b: ok(x.b, 200), d: ok(x.d, 800), u: ok(x.u, 400), img, on: x.on !== false });
+    }
+    if (!out.length) return json({ error: "Gardez au moins un produit" }, 400);
+    await getStore("reglages").setJSON("produits", out);
+    return json({ ok: true, produits: out });
+  }
+  if (route === "image" && req.method === "POST") {
+    let b; try { b = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
+    const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ""));
+    if (!m) return json({ error: "Image non reconnue" }, 400);
+    if (m[2].length > 2_500_000) return json({ error: "Image trop lourde" }, 413);
+    const key = "p-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "." + (m[1] === "jpeg" ? "jpg" : m[1]);
+    await getStore("images").set(key, Buffer.from(m[2], "base64"), { metadata: { type: "image/" + m[1] } });
+    return json({ ok: true, img: "/api/img?k=" + key });
   }
   if (req.method === "PATCH") {   // enregistrement des zones et frais de livraison
     let b; try { b = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }

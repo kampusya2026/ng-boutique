@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { PRODUITS, getZones, METHODES, json, JEKO, jekoHeaders } from "../lib/catalog.js";
+import { getProduits, construireItems, getZones, METHODES, json, JEKO, jekoHeaders } from "../lib/catalog.js";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
@@ -26,9 +26,8 @@ export default async (req) => {
   if (!(method in METHODES)) return json({ error: "Moyen de paiement inconnu" }, 400);
 
   // Total recalculé côté serveur à partir des prix officiels
-  const items = Object.entries(b.cart || {})
-    .filter(([k, q]) => PRODUITS[k] && Number.isInteger(q) && q > 0 && q <= 50)
-    .map(([k, q]) => ({ id: k, n: PRODUITS[k].n, p: PRODUITS[k].p, q }));
+  const { items, manquants } = construireItems(b.cart, await getProduits());
+  if (manquants) return json({ error: "Un produit de votre panier n'est plus disponible. Actualisez la page." }, 409);
   if (!items.length) return json({ error: "Panier vide" }, 400);
   const fee = Number(zone.f) || 0;
   const total = items.reduce((a, i) => a + i.p * i.q, 0) + fee;

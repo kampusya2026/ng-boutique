@@ -38,6 +38,8 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .ov label{font-size:13px;font-weight:700}.ov input,.ov select{width:100%;padding:10px 12px;border:2px solid var(--lavl);border-radius:12px;margin-top:3px}
 .ov .q{display:grid;grid-template-columns:1fr 80px;gap:8px;align-items:center;font-size:14px}.ov .q input{margin:0;text-align:center}
 .zr{display:grid;grid-template-columns:1fr 90px auto auto;gap:6px;align-items:center;margin:5px 0}.zr input.zn,.zr input.zf{padding:8px 10px;border:2px solid var(--lavl);border-radius:12px;width:100%;min-width:0}.zc{font-size:12px;display:flex;gap:4px;align-items:center;white-space:nowrap}@media(max-width:520px){.zr{grid-template-columns:1fr 80px 36px}.zc{grid-column:1/3}}
+.pr{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--lavl)}.pr.off{opacity:.6}.pr img{width:56px;height:56px;object-fit:cover;border-radius:12px;background:var(--lavl);flex:none}.pi{flex:1;min-width:0}.pi b{overflow-wrap:anywhere}.pb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pimg{display:flex;align-items:center;gap:12px}.pimg img{width:90px;height:90px;object-fit:cover;border-radius:16px;background:var(--lavl)}.ov textarea{width:100%;padding:10px 12px;border:2px solid var(--lavl);border-radius:12px;margin-top:3px;font:inherit;resize:vertical}.chk{display:flex!important;gap:8px;align-items:center;font-size:14px!important}.chk input{width:auto!important;margin:0!important}.ov .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn.d{background:#fff;color:#b3205f;border:2px solid #b3205f}
 @media(min-width:700px){.ov{align-items:center}.ov form{border-radius:22px}}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid var(--lavl);font-size:14px}
@@ -48,7 +50,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;ove
 <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="btn" id="go">Entrer</button><div id="msg" role="alert"></div></div>
 <main id="app" hidden>
 <div class="kpis" id="kpis"></div>
-<div class="tabs"><button class="btn on" data-t="st">Statistiques</button><button class="btn" data-t="o">Commandes</button><button class="btn" data-t="z">Livraison</button><button class="btn" data-t="s">Abonnés e-mail</button><span class="sp"></span><button class="btn o s" id="refresh">Actualiser</button><button class="btn o s" id="csv">Exporter (Excel)</button></div>
+<div class="tabs"><button class="btn on" data-t="st">Statistiques</button><button class="btn" data-t="o">Commandes</button><button class="btn" data-t="pr">Produits</button><button class="btn" data-t="z">Livraison</button><button class="btn" data-t="s">Abonnés e-mail</button><span class="sp"></span><button class="btn o s" id="refresh">Actualiser</button><button class="btn o s" id="csv">Exporter (Excel)</button></div>
 <div id="list"></div>
 </main>
 <script>
@@ -58,15 +60,15 @@ const F=n=>new Intl.NumberFormat("fr-FR").format(n).replace(/\u202f|\u00a0/g," "
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ST={a_livrer:"À livrer (paiement à la livraison)",avance:"À contacter (paiement à l'avance)",a_verifier:"Paiement à vérifier",paid:"Payée",livree:"Livrée",annulee:"Annulée",pending:"En attente",failed:"Paiement échoué"};
 let key="",data={orders:[],subs:[]},tab="st";
-const PROD={elixir:"L'Élixir Pousse",lotion:"La Lotion Capillaire",baume:"Le Baume Capillaire",creme:"La Crème Capillaire",masque:"Le Masque Capillaire",shampoing:"Le Shampoing",gamme:"La Gamme complète"};
+let PL=[],PE=null;const pname=id=>(PL.find(p=>p.id===id)||{}).n;
 let ZL=[];const zmap=()=>Object.fromEntries(ZL.map(z=>[z.n,z.f]));
 const PAYS={cod:"Paiement à la livraison",avance:"Paiement à l'avance",wave:"Wave",orange:"Orange Money",mtn:"MTN MoMo",moov:"Moov Money",djamo:"Djamo"};
 const valide=o=>!["annulee","failed","pending"].includes(o.status);
 const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 try{key=sessionStorage.getItem("ngk")||""}catch(e){}
-async function api(opt={}){const r=await fetch("/api/admin",{...opt,headers:{"x-admin-key":key,"Content-Type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erreur");return j}
+async function api(opt={},q=""){const r=await fetch("/api/admin"+q,{...opt,headers:{"x-admin-key":key,"Content-Type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erreur");return j}
 async function load(){
- try{data=await api();ZL=data.zones||[];$("login").hidden=true;$("msg").textContent="";$("app").hidden=false;$("out").hidden=false;try{sessionStorage.setItem("ngk",key)}catch(e){}draw()}
+ try{data=await api();ZL=data.zones||[];PL=data.produits||[];$("login").hidden=true;$("msg").textContent="";$("app").hidden=false;$("out").hidden=false;try{sessionStorage.setItem("ngk",key)}catch(e){}draw()}
  catch(e){$("login").hidden=false;$("app").hidden=true;$("msg").textContent=key?e.message:"";key=""}
 }
 function kpis(){
@@ -85,7 +87,7 @@ function stats(){
  const mois=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),m=mk(d);const all=data.orders.filter(o=>cle(o.createdAt||"")===m),vv=all.filter(valide);mois.push({lib:MOIS[d.getMonth()]+" "+String(d.getFullYear()).slice(2),n:vv.length,ca:sum(vv),liv:vv.filter(o=>o.status==="livree").length,ann:all.length-vv.length})}
  const max=Math.max(1,...mois.map(x=>x.ca));
  const rank=fn=>{const m={};v.forEach(o=>fn(o).forEach(([k,q,c])=>{m[k]=m[k]||{q:0,ca:0};m[k].q+=q;m[k].ca+=c}));return Object.entries(m).sort((a,b)=>b[1].ca-a[1].ca)};
- const prods=rank(o=>(o.items||[]).map(i=>[PROD[i.id]||i.n,i.q,i.p*i.q]));
+ const prods=rank(o=>(o.items||[]).map(i=>[pname(i.id)||i.n,i.q,i.p*i.q]));
  const pays=rank(o=>[[PAYS[o.method]||o.method,1,o.total]]),zones=rank(o=>[[o.liv,1,o.total]]);
  const bars=(arr,key)=>{const mx=Math.max(1,...arr.map(x=>x[1][key]));return arr.length?arr.map(([k,x])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.max(3,x[key]/mx*100)}%"></i><b>${key==="ca"?F(x.ca):x.q}</b></div>`).join(""):`<div class="empty" style="padding:10px">Pas encore de données</div>`};
  const encaisse=sum(v.filter(o=>["livree","paid"].includes(o.status))),aEnc=sum(v.filter(o=>o.status==="a_livrer"));
@@ -93,6 +95,41 @@ function stats(){
  <div class="card"><h3>Ventes des 12 derniers mois</h3><p class="h">Chiffre d'affaires par mois (en milliers de F), commandes annulées exclues.</p><div class="chart">${mois.map(x=>`<div title="${F(x.ca)}"><span>${x.ca?Math.round(x.ca/1000)+"k":""}</span><i style="height:${x.ca/max*100}%"></i><span>${x.lib.split(" ")[0]}</span></div>`).join("")}</div></div>
  <div class="card" style="overflow:auto"><h3>Détail par mois</h3><table><tr><th>Mois</th><th>Commandes</th><th>Ventes</th><th>Livrées</th><th>Annulées</th></tr>${mois.slice().reverse().filter(x=>x.n||x.ann).map(x=>`<tr><td>${x.lib}</td><td>${x.n}</td><td>${F(x.ca)}</td><td>${x.liv}</td><td>${x.ann}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Aucune commande pour l\'instant</td></tr>'}</table></div>
  <div class="grid2"><div class="card"><h3>Produits les plus vendus</h3><p class="h">Nombre d'unités vendues</p>${bars(prods,"q")}</div><div class="card"><h3>Modes de paiement</h3><p class="h">Nombre de commandes</p>${bars(pays,"q")}</div><div class="card"><h3>Zones de livraison</h3><p class="h">Ventes par zone</p>${bars(zones,"ca")}</div></div>`;
+}
+const qList=o=>{const l=PL.map(p=>[p.id,p.n+(p.on===false?" (masqué)":"")]);(o.items||[]).forEach(i=>{if(!l.some(x=>x[0]===i.id))l.push([i.id,i.n+" (retiré du catalogue)"])});return l};
+const blank=()=>({id:"",n:"",t:"",p:0,old:0,b:"",d:"",u:"",img:"",on:true});
+const pct=p=>p.old>p.p&&p.p>=0?Math.round((1-p.p/p.old)*100):0;
+function produitsUI(){
+ if(!PE)PE=JSON.parse(JSON.stringify(PL));
+ let h=`<div class="card"><h3>Produits de la boutique</h3><p class="h">Ajoutez, modifiez ou retirez des produits. Pour une promotion, saisissez l'ancien prix : il apparaît barré à côté du nouveau prix avec le pourcentage de remise. N'oubliez pas d'enregistrer.</p>`;
+ h+=PE.map((p,i)=>`<div class="pr${p.on===false?" off":""}"><img src="${esc(p.img||"img/"+p.id+".webp")}" alt=""><div class="pi"><b>${esc(p.n||"Nouveau produit")}</b><div>${p.old>p.p?`<s style="color:var(--mut)">${F(p.old)}</s> `:""}<b style="color:var(--rose)">${F(p.p)}</b>${pct(p)?` <span class="tag t-a_livrer">-${pct(p)}%</span>`:""}${p.on===false?' <span class="tag">Masqué</span>':""}</div></div><div class="pb"><button class="btn o s" data-pu="${i}" aria-label="Monter">↑</button><button class="btn o s" data-pd="${i}" aria-label="Descendre">↓</button><button class="btn o s" data-pe="${i}">Modifier</button><button class="btn d s" data-px="${i}" aria-label="Supprimer">×</button></div></div>`).join("");
+ return h+`<div class="row"><button class="btn o s" id="padd">+ Ajouter un produit</button></div><p id="pm" style="margin:10px 0 0;min-height:1.2em"></p><div class="row"><button class="btn" id="psave">Enregistrer le catalogue</button></div></div>`;
+}
+function redim(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=()=>ko(new Error("Lecture impossible"));r.onload=()=>{const im=new Image();im.onerror=()=>ko(new Error("Image non reconnue"));im.onload=()=>{const m=1000,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85))};im.src=r.result};r.readAsDataURL(file)})}
+function editProduit(i){
+ const p=PE[i],ov=document.createElement("div");ov.className="ov";
+ ov.innerHTML=`<form id="pf"><h3 style="margin:0">${p.n?"Modifier "+esc(p.n):"Nouveau produit"}</h3>
+ <div class="pimg"><img id="pimg" src="${esc(p.img||(p.id?"img/"+p.id+".webp":""))}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><label class="btn o s" style="display:inline-flex;align-items:center;cursor:pointer">Choisir une photo<input type="file" id="pfile" accept="image/*" hidden></label></div>
+ <label>Nom du produit<input name="n" required maxlength="80" value="${esc(p.n)}"></label>
+ <label>Étiquette sur la photo (ex. Nouveau, Anti-chute)<input name="t" maxlength="30" value="${esc(p.t||"")}"></label>
+ <div class="two"><label>Prix actuel (F)<input name="p" type="number" min="0" step="100" required value="${p.p}"></label><label>Ancien prix barré (F), facultatif<input name="old" type="number" min="0" step="100" value="${p.old||""}" placeholder="vide = pas de promo"></label></div>
+ <p id="pp" style="margin:0;color:var(--rose);font-weight:700;min-height:1.2em"></p>
+ <label>Phrase courte sous le nom<input name="b" maxlength="200" value="${esc(p.b||"")}"></label>
+ <label>Description<textarea name="d" rows="3" maxlength="800">${esc(p.d||"")}</textarea></label>
+ <label>Utilisation<textarea name="u" rows="2" maxlength="400">${esc(p.u||"")}</textarea></label>
+ <label class="chk"><input type="checkbox" name="on"${p.on!==false?" checked":""}> Visible sur le site</label>
+ <p id="pe" style="color:#b3205f;margin:0;min-height:1em"></p>
+ <div class="row"><button class="btn" type="submit">Valider</button><button class="btn o" type="button" id="pc">Annuler</button></div></form>`;
+ document.body.appendChild(ov);
+ const f=ov.querySelector("#pf"),prev=()=>{const pp=+f.p.value,o=+f.old.value;ov.querySelector("#pp").textContent=o>pp&&pp>=0?"Promotion : -"+Math.round((1-pp/o)*100)+"%":(o&&o<=pp?"L'ancien prix doit être plus élevé que le prix actuel":"")};
+ f.p.oninput=f.old.oninput=prev;prev();
+ ov.querySelector("#pc").onclick=()=>{if(!p.n&&!p.p&&!p.id)PE.splice(i,1);ov.remove();draw()};
+ ov.querySelector("#pfile").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;const m=ov.querySelector("#pe");m.style.color="var(--mut)";m.textContent="Envoi de la photo…";
+  try{const data=await redim(fl),r=await api({method:"POST",body:JSON.stringify({data})},"?r=image");p.img=r.img;ov.querySelector("#pimg").src=r.img;m.textContent=""}catch(x){m.style.color="#b3205f";m.textContent=x.message}};
+ f.onsubmit=e=>{e.preventDefault();const o=+f.old.value||0,pp=+f.p.value;
+  if(o&&o<=pp){ov.querySelector("#pe").textContent="L'ancien prix doit être plus élevé que le prix actuel";return}
+  Object.assign(p,{n:f.n.value.trim(),t:f.t.value.trim(),p:pp,old:o,b:f.b.value.trim(),d:f.d.value.trim(),u:f.u.value.trim(),on:f.on.checked});
+  ov.remove();draw()};
 }
 const GL={abj:"Communes d'Abidjan",int:"Intérieur du pays",ret:"Retrait sur place"};
 function zonesUI(){
@@ -119,7 +156,7 @@ function ouvrirEdit(ref){
  <label>Livraison<select name="liv">${(ZL.some(z=>z.n===o.liv)?ZL:[...ZL,{n:o.liv,f:o.fee}]).map(z=>`<option value="${esc(z.n)}"${z.n===o.liv?" selected":""}>${esc(z.n)} (${F(z.f)})</option>`).join("")}</select></label>
  <label>Paiement<select name="method">${Object.entries(PAYS).map(([k,l])=>`<option value="${k}"${k===o.method?" selected":""}>${l}</option>`).join("")}</select></label>
  <label>Statut<select name="status">${Object.entries(ST).filter(([k])=>!["pending","failed"].includes(k)).map(([k,l])=>`<option value="${k}"${k===o.status?" selected":""}>${l}</option>`).join("")}</select></label>
- <div><b style="font-size:13px">Quantités (0 pour retirer)</b>${Object.entries(PROD).map(([k,l])=>`<div class="q"><span>${l}</span><input type="number" min="0" max="50" name="q_${k}" value="${cart[k]||0}"></div>`).join("")}</div>
+ <div><b style="font-size:13px">Quantités (0 pour retirer)</b>${qList(o).map(([k,l])=>`<div class="q"><span>${esc(l)}</span><input type="number" min="0" max="50" name="q_${esc(k)}" value="${cart[k]||0}"></div>`).join("")}</div>
  <p id="em" style="color:#b3205f;margin:0;min-height:1em"></p>
  <div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn o" type="button" id="ec">Fermer</button></div></form>`;
  document.body.appendChild(ov);
@@ -127,7 +164,7 @@ function ouvrirEdit(ref){
  ov.addEventListener("click",e=>{if(e.target===ov)ov.remove()});
  ov.querySelector("#ef").onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target),c={};
-  Object.keys(PROD).forEach(k=>{const q=parseInt(f.get("q_"+k),10);if(q>0)c[k]=q});
+  qList(o).forEach(([k])=>{const q=parseInt(f.get("q_"+k),10);if(q>0)c[k]=q});
   try{await api({method:"PUT",body:JSON.stringify({ref:o.ref,nom:f.get("nom"),tel:f.get("tel"),adr:f.get("adr"),note:f.get("note"),liv:f.get("liv"),method:f.get("method"),status:f.get("status"),cart:c})});ov.remove();await load()}
   catch(x){ov.querySelector("#em").textContent=x.message}
  };
@@ -138,6 +175,7 @@ function draw(){
  document.querySelectorAll(".tabs [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  if(tab==="st"){L.innerHTML=stats();return}
  if(tab==="z"){L.innerHTML=zonesUI();return}
+ if(tab==="pr"){L.innerHTML=produitsUI();return}
  if(tab==="o")kpis();
  if(tab==="s"){
   L.innerHTML=data.subs.length?`<table><tr><th>E-mail</th><th>Date</th></tr>${data.subs.map(s=>`<tr><td>${esc(s.email)}</td><td>${new Date(s.date).toLocaleDateString("fr-FR")}</td></tr>`).join("")}</table>`:`<div class="empty">Aucun abonné pour l'instant.</div>`;return;
@@ -159,8 +197,14 @@ document.addEventListener("click",async e=>{
  if(t.dataset.t){tab=t.dataset.t;draw()}
  if(t.id==="go")login();
  if(t.id==="out"){key="";try{sessionStorage.removeItem("ngk")}catch(x){}location.reload()}
- if(t.id==="refresh"){if(tab==="z"&&!confirm("Actualiser efface les modifications non enregistrées. Continuer ?"))return;load()}
+ if(t.id==="refresh"){if((tab==="z"||tab==="pr")&&!confirm("Actualiser efface les modifications non enregistrées. Continuer ?"))return;load()}
  if(t.id==="csv")exporter();
+ if(t.dataset.pu!==undefined){const i=+t.dataset.pu;if(i>0){[PE[i-1],PE[i]]=[PE[i],PE[i-1]];draw()}return}
+ if(t.dataset.pd!==undefined){const i=+t.dataset.pd;if(i<PE.length-1){[PE[i+1],PE[i]]=[PE[i],PE[i+1]];draw()}return}
+ if(t.dataset.pe!==undefined){editProduit(+t.dataset.pe);return}
+ if(t.dataset.px!==undefined){const i=+t.dataset.px;if(confirm("Retirer « "+(PE[i].n||"ce produit")+" » du catalogue ? Les anciennes commandes ne changent pas.")){PE.splice(i,1);draw()}return}
+ if(t.id==="padd"){PE.push(blank());editProduit(PE.length-1);return}
+ if(t.id==="psave"){$("pm").style.color="var(--mut)";$("pm").textContent="Enregistrement…";try{const r=await api({method:"PATCH",body:JSON.stringify({produits:PE})},"?r=produits");PL=r.produits;PE=JSON.parse(JSON.stringify(PL));draw();$("pm").style.color="#14683a";$("pm").textContent="Catalogue enregistré. Le site est à jour."}catch(x){$("pm").style.color="#b3205f";$("pm").textContent=x.message}return}
  if(t.dataset.zadd){lireZ();ZL.push({n:"",f:t.dataset.zadd==="int"?3000:t.dataset.zadd==="ret"?0:1500,g:t.dataset.zadd,cod:t.dataset.zadd!=="int"});draw();return}
  if(t.dataset.zdel){lireZ();if(confirm("Retirer « "+(ZL[+t.dataset.zdel].n||"cette ligne")+" » de la liste ? Les anciennes commandes ne changent pas.")){ZL.splice(+t.dataset.zdel,1);draw()}return}
  if(t.id==="zsave"){lireZ();$("zm").style.color="var(--mut)";$("zm").textContent="Enregistrement…";try{await api({method:"PATCH",body:JSON.stringify({zones:ZL})});$("zm").style.color="#14683a";$("zm").textContent="Frais enregistrés. Le site les utilise tout de suite."}catch(x){$("zm").style.color="#b3205f";$("zm").textContent=x.message}return}
@@ -186,6 +230,6 @@ function exporter(){
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="natural-growth-"+name+".csv";a.click();
 }
 if(key)load();
-setInterval(()=>{if(!$("app").hidden&&tab!=="z")load()},60000);
+setInterval(()=>{if(!$("app").hidden&&tab!=="z"&&tab!=="pr")load()},60000);
 }
 </script></body></html>
