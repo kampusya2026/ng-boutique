@@ -54,3 +54,9 @@ Chaque paiement validé est enregistré (Netlify Blobs) et signalé par Telegram
 - **Jèko (paiement en ligne)** : passer `CONFIG.jeko` à `true` quand l'API partenaire de Jèko sera réactivée (elle répond « partner_api_disabled » pour l'instant).
 - Les commandes sont enregistrées dans Netlify Blobs. Pour les recevoir : variables `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`, ou `SHEET_WEBHOOK`. Sinon, le client les envoie aussi sur WhatsApp.
 - Les e-mails des abonnés (bannière et pied de page) vont dans Blobs `abonnes` et dans les mêmes notifications.
+
+## Tableau de bord boutique
+
+- Adresse : `https://natural-growth.netlify.app/admin`
+- Dans Netlify, ajouter la variable `ADMIN_PASSWORD` (8 caractères minimum), puis redéployer. Sans elle, la page reste inaccessible.
+- Il liste les commandes (statut, client, adresse, bouton WhatsApp), permet de marquer « Paiement reçu », « Livrée » ou « Annulée », affiche les abonnés e-mail et exporte en CSV (Excel).

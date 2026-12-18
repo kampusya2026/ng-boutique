@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Natural Growth · Tableau de bord</title>
+<link rel="icon" href="img/favicon.png">
+<style>
+:root{--rose:#D9327E;--lav:#B9B3E6;--lavl:#ECE9F8;--ink:#2B1838;--mut:#6f5f7d;--bg:#FBF3F8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--lavl);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header img{width:44px}header b{color:var(--rose);font-size:18px;flex:1}
+button,input,select{font:inherit}
+.btn{border:0;border-radius:999px;padding:0 18px;min-height:42px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer}
+.btn.o{background:#fff;color:var(--ink);border:2px solid var(--ink)}.btn.s{min-height:34px;padding:0 12px;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+#login{max-width:380px;margin:12vh auto;background:#fff;padding:24px;border-radius:22px;display:grid;gap:12px;box-shadow:0 10px 40px #8f8fd633;text-align:center}
+#login input{padding:12px 14px;border:2px solid var(--lavl);border-radius:14px;width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.k{background:#fff;border-radius:18px;padding:14px}.k small{color:var(--mut);display:block}.k b{font-size:24px;color:var(--rose)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px;align-items:center}
+.tabs .btn.on{background:var(--ink)}.tabs .sp{flex:1}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ref{font-weight:800}.tot{font-weight:800;color:var(--rose);font-size:18px}
+.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--lavl)}
+.t-a_livrer{background:#FFE3EF;color:#B3205F}.t-a_verifier,.t-avance{background:#FFF1C9;color:#7a5a00}.t-paid{background:#D6F5DF;color:#14683a}.t-livree{background:#E1E0F7;color:#3b3b8f}.t-annulee,.t-failed{background:#eee;color:#666}.t-pending{background:#eee;color:#666}
+.items{margin:8px 0;color:var(--mut);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row a{color:var(--rose);font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:30px}
+#msg{color:#b3205f;min-height:1.2em;font-size:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid var(--lavl);font-size:14px}
+</style></head><body>
+<header><img src="img/logo-icon.webp" alt=""><b>Natural Growth · Boutique</b><button class="btn o s" id="out" hidden>Quitter</button></header>
+<div id="login"><h2 style="margin:0">Espace boutique</h2><p style="margin:0;color:var(--mut)">Entrez le mot de passe pour voir les commandes.</p>
+<input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="btn" id="go">Entrer</button><div id="msg" role="alert"></div></div>
+<main id="app" hidden>
+<div class="kpis" id="kpis"></div>
+<div class="tabs"><button class="btn on" data-t="o">Commandes</button><button class="btn" data-t="s">Abonnés e-mail</button><span class="sp"></span><button class="btn o s" id="refresh">Actualiser</button><button class="btn o s" id="csv">Exporter (Excel)</button></div>
+<div id="list"></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const F=n=>new Intl.NumberFormat("fr-FR").format(n).replace(/\u202f|\u00a0/g," ")+" F";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ST={a_livrer:"À livrer (paiement à la livraison)",avance:"À contacter (paiement à l'avance)",a_verifier:"Paiement à vérifier",paid:"Payée",livree:"Livrée",annulee:"Annulée",pending:"En attente",failed:"Paiement échoué"};
+let key="",data={orders:[],subs:[]},tab="o";
+try{key=sessionStorage.getItem("ngk")||""}catch(e){}
+async function api(opt={}){const r=await fetch("/api/admin",{...opt,headers:{"x-admin-key":key,"Content-Type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erreur");return j}
+async function load(){
+ try{data=await api();$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;try{sessionStorage.setItem("ngk",key)}catch(e){}draw()}
+ catch(e){$("login").hidden=false;$("app").hidden=true;$("msg").textContent=key?e.message:"";key=""}
+}
+function kpis(){
+ const o=data.orders,j=new Date().toISOString().slice(0,10);
+ const actives=o.filter(x=>!["annulee","failed","pending"].includes(x.status));
+ const aTraiter=o.filter(x=>["a_livrer","avance","a_verifier","paid"].includes(x.status)).length;
+ $("kpis").innerHTML=`<div class="k"><small>À traiter</small><b>${aTraiter}</b></div><div class="k"><small>Commandes aujourd'hui</small><b>${o.filter(x=>(x.createdAt||"").startsWith(j)).length}</b></div><div class="k"><small>Chiffre d'affaires</small><b>${F(actives.reduce((a,x)=>a+x.total,0))}</b></div><div class="k"><small>Abonnés e-mail</small><b>${data.subs.length}</b></div>`;
+}
+function tel(t){return String(t).replace(/[^\d+]/g,"")}
+function draw(){
+ kpis();const L=$("list");
+ document.querySelectorAll(".tabs [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+ if(tab==="s"){
+  L.innerHTML=data.subs.length?`<table><tr><th>E-mail</th><th>Date</th></tr>${data.subs.map(s=>`<tr><td>${esc(s.email)}</td><td>${new Date(s.date).toLocaleDateString("fr-FR")}</td></tr>`).join("")}</table>`:`<div class="empty">Aucun abonné pour l'instant.</div>`;return;
+ }
+ L.innerHTML=data.orders.length?data.orders.map(o=>{
+  const d=o.createdAt?new Date(o.createdAt).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"";
+  const wa="https://wa.me/"+(tel(o.tel).replace(/^\+/,"").replace(/^0/,"225"))+"?text="+encodeURIComponent("Bonjour "+o.nom+", c'est Natural Growth au sujet de votre commande "+o.ref+".");
+  const pay=o.method==="cod"?"À encaisser à la livraison : "+F(o.total):"Paiement : "+esc(o.method)+(o.tx?" (transaction "+esc(o.tx)+")":"");
+  return `<div class="card"><div class="top"><span><span class="ref">${esc(o.ref)}</span> <small style="color:var(--mut)">${d}</small></span><span class="tag t-${esc(o.status)}">${ST[o.status]||esc(o.status)}</span></div>
+  <div class="items">${(o.items||[]).map(i=>i.q+" × "+esc(i.n)).join(", ")} · livraison ${esc(o.liv)} (${F(o.fee||0)})</div>
+  <div class="tot">${F(o.total)}</div>
+  <div>${esc(o.nom)} · <a href="tel:${esc(tel(o.tel))}">${esc(o.tel)}</a><br>${esc(o.adr)}${o.note?"<br><i>"+esc(o.note)+"</i>":""}<br><small>${pay}</small></div>
+  <div class="row"><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+  ${o.status!=="paid"&&o.status!=="livree"&&o.method!=="cod"?`<button class="btn s" data-st="paid" data-ref="${esc(o.ref)}">Paiement reçu</button>`:""}
+  ${o.status!=="livree"&&o.status!=="annulee"?`<button class="btn s" data-st="livree" data-ref="${esc(o.ref)}">Marquer livrée</button><button class="btn o s" data-st="annulee" data-ref="${esc(o.ref)}">Annuler</button>`:""}</div></div>`}).join(""):`<div class="empty">Aucune commande pour l'instant.<br>Elles apparaîtront ici dès qu'un client commande.</div>`;
+}
+document.addEventListener("click",async e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.t){tab=t.dataset.t;draw()}
+ if(t.id==="go")login();
+ if(t.id==="out"){key="";try{sessionStorage.removeItem("ngk")}catch(x){}location.reload()}
+ if(t.id==="refresh")load();
+ if(t.id==="csv")exporter();
+ if(t.dataset.st){
+  if(t.dataset.st==="annulee"&&!confirm("Annuler la commande "+t.dataset.ref+" ?"))return;
+  t.disabled=true;try{await api({method:"POST",body:JSON.stringify({ref:t.dataset.ref,status:t.dataset.st})});await load()}catch(x){alert(x.message);t.disabled=false}
+ }
+});
+function login(){key=$("pw").value;$("msg").textContent="Vérification…";load()}
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+function exporter(){
+ const cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ let rows,name;
+ if(tab==="s"){rows=[["E-mail","Date"],...data.subs.map(s=>[s.email,s.date])];name="abonnes"}
+ else{rows=[["Référence","Date","Statut","Client","Téléphone","Adresse","Produits","Livraison","Total","Paiement"],...data.orders.map(o=>[o.ref,o.createdAt,ST[o.status]||o.status,o.nom,o.tel,o.adr,(o.items||[]).map(i=>i.q+"x "+i.n).join("; "),o.liv,o.total,o.method])];name="commandes"}
+ const blob=new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="natural-growth-"+name+".csv";a.click();
+}
+if(key)load();
+setInterval(()=>{if(!$("app").hidden)load()},60000);
+}
+</script></body></html>
